@@ -3,14 +3,15 @@
 % +++++++++++++++++++++++++++++++++++++++++++
 % パッケージの導入
 % +++++++++++++++++++++++++++++++++++++++++++
-%
+\usepackage{amsmath}
+\usepackage{otf}
 % ===========================================
 % 原稿設定
 % ===========================================
 \usepackage[normalem]{ulem}  % 卒論の二行組タイトルに下線をつける
 % 表紙用スタイルファイル
-% \usepackage{hyoshi_bachelor}  % 卒論用
-\usepackage{hyoshi_master}    % 修論用
+\usepackage{hyoshi_bachelor}  % 卒論用
+% \usepackage{hyoshi_master}    % 修論用
 % 原稿のサイズ
 \usepackage[top=25truemm,bottom=25truemm,left=25truemm,right=25truemm]{geometry}
 % \usepackage{relsize}
@@ -85,8 +86,8 @@
   論文タイトル一行目 \\
   論文タイトル二行目
 }
-\date{20〇〇年2月}
-\author{阪大~太郎}
+\date{2027年2月}
+\author{松岡~青空}
 
 % +++++++++++++++++++++++++++++++++++++++++++
 % 本文
@@ -98,8 +99,8 @@
 % ===========================================
 % 概要（英語） *****修士論文のみ（卒論は緒言）*****
 % ===========================================
-\input{./text/abstract.tex}
-\clearpage
+% \input{./text/abstract.tex}
+% \clearpage
 
 % ===========================================
 % 目次
@@ -126,33 +127,39 @@
 % ===========================================
 % 緒言 *****卒業論文のみ（修論は英語概要）*****
 % ===========================================
-% \input{./text/chap1_introduction.tex}
+\input{./text/chap1_introduction.tex}
 
 % ===========================================
-% 研究背景
+% モデル化と支配方程式
 % ===========================================
-\input{./text/chap2_background.tex}
+\input{./text/chap2_ModelingandGoverningEQ.tex}
 
 % ===========================================
-% 室内実験
+% 数値シミュレーション
 % ===========================================
-\input{./text/chap3_experiment.tex}
+\input{./text/chap3_calculation.tex}
 
 % ===========================================
-% 数値計算
+% 結果
 % ===========================================
-\input{./text/chap4_calculation.tex}
+\input{./text/chap4_result.tex}
+
+% ===========================================
+% 考察
+% ===========================================
+\input{./text/chap5_consideration.tex}
+\clearpage
 
 % ===========================================
 % 結言
 % ===========================================
-\input{./text/chap5_conclusion.tex}
+\input{./text/chap6_conclusion.tex}
 \clearpage
 
 % ===========================================
 % 謝辞
 % ===========================================
-\input{./text/chap6_acknowledgement.tex}
+\input{./text/chap7_acknowledgement.tex}
 \clearpage
 
 % ===========================================
@@ -165,6 +172,6 @@
 % ===========================================
 % 補遺
 % ===========================================
-\input{./text/chap7_appendix}
+\input{./text/chap8_appendix}
 
 \end{document}
