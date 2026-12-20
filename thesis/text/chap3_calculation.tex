@@ -1,5 +1,5 @@
-\chapter{スペクトル要素Fourier法による直接数値計算}
-\label{chap:NumericalCalculation}
+\chapter{数値シミュレーション手法}
+\label{chap:NumericalMethod}
 
 本章では，撹拌槽内の流れと細胞付きマイクロキャリアを模した微小な有限サイズ剛体粒子の運動を同時に解くために用いた数値解析手法について述べる．
 流れは非圧縮性Navier-Stokes方程式をスタガード格子上で差分法により解き，時間発展にはSMAC法を用いる．容器と羽根はSTL形式の形状データから作成し，梶島らの体積分率型の埋め込み境界法(Immersed Boundary Method，以下IBM)で表す．
@@ -181,7 +181,7 @@ $a<0$の場合には面の右側の5点$q_{i-1},\ldots ,q_{i+3}$を左右反転�
 時刻$t^n$の速度$\vb*{u}^n$を圧力$p^n$が既知であるとき，まず予測速度$\vb*{u}^*$を
 
 \begin{equation}
-  \frac{\tilde{\vb*{u}} - \vb*{u}^n}{\Delta t} = \vb*{A}^* - \frac{1}{\rho}\grad{p^n} + \vb*{B}^*
+  \frac{\vb*{u}^* - \vb*{u}^n}{\Delta t} = \vb*{A}^* - \frac{1}{\rho}\grad{p^n} + \vb*{B}^*
 \label{eq:preVelocity}
 \end{equation}
 
@@ -190,15 +190,15 @@ $\vb*{u}^*$は一般に連続の式を満たさない．
 そこで圧力の増分$\delta p = p^{n+1} - p^n$を用いて
 
 \begin{equation}
-  \tilde{\vb*{u}} = \vb*{u}^* - \frac{1}{\rho} \Delta t \div{\delta p}
+  \vb*{u}^{**} = \vb*{u}^* - \frac{1}{\rho} \Delta t \grad{\delta p}
 \label{eq:velocityCorrection}
 \end{equation}
 
-と修正し，$\div{\tilde{\vb*{u}}} = 0$を要求する．
+と修正し，$\div{\vb*{u}^{**}} = 0$を要求する．
 式~\ref{eq:velocityCorrection}の発散を取ると，$\delta p$に対するPoisson方程式が得られる．
 
 \begin{equation}
-  \laplacian{p^n} = \frac{\div{\vb*{u}^*}}{\rho \Delta t}
+  \laplacian{\delta p} = \frac{\div{\vb*{u}^*}}{\rho \Delta t}
 \label{eq:PoissonEQ}
 \end{equation}
 
@@ -214,7 +214,7 @@ $\delta p$を求め，速度と圧力をそれぞれ式~\ref{eq:velocityCorrecti
 また，\ref{sec:poissonEQandLidBoundaryCondition}項で述べるように周期境界と蓋（ノイマン条件）の下では$\delta p $は定数の差を除いてしか決まらないので$p^{n+1}$の領域全体の平均を0にそろえる．
 
 本研究では容器・羽根・粒子の境界条件は投影後に速度を直接書き換える体積分率型IBMで課す（\ref{sec:ImmersedBoundaryMethod}節，\ref{sec:ParticleFluidCoupling}節）．
-そのため，投影後の速度$\tilde{\vb*{u}}$をIBMで修正したものを次のステップの速度$\vb*{u}^{n+1}$とする．
+そのため，投影後の速度$\vb*{u}^{**}$をIBMで修正したものを次のステップの速度$\vb*{u}^{n+1}$とする．
 
 \subsection{時間積分法}
 \label{sec:TimeIntegrationMethod}
@@ -255,38 +255,386 @@ Crank-Nicolson法は時間2次精度で，線形の拡散方程式に対して�
 \label{eq:HelmholtzEQ}
 \end{equation}
 
-\subsection{時間刻み}
-\label{sec:DiffTime}
 
-
-
-\section{FFTによる解法}
+\section{FFTを用いた粘性項と圧力の解法}
 \label{sec:FFTSolution}
+
+(式~\ref{eq:HelmholtzEQ})で示すHelmholtz方程式と(式~\ref{eq:PoissonEQ})で示すPossion方程式はどちらも$N_x,N_y,N_z$元の連立1次方程式である．
+本研究においては$576 \times 576 \times 576 \approx 1.35 \times 10^8$元となり，SOR法などの反復法では収束までの反復回数が格子数とともに増えるため現実的ではない．
+そこで周期境界の下で差分演算子が三角関数で対角化されることを利用し，高速フーリエ変換（FFT）で解く．
+
+\subsection{差分演算子の固有値}
+\label{sec:DifferenceOperatoEigenvalues}
+
+行列$vb*{A}$に対して$\vb*{A}\vb*{v}_k = \lambda\vb*{v}_k$を満たすベクトル$\vb*{v}_k$を固有ベクトル，$\lambda_k$を固有値という．
+固有ベクトルの組が分かっていれば連立方程式$\vb*{Ax} = \vb*{b}$は右辺を$\vb*{b} = \sum_{k}b_k\vb*{v}_k$と分解すれば(式~\ref{eq:DecompositionEigen})で解ける．
+
+\begin{equation}
+  \vb*{x} = \sum_{k}\frac{b_k}{\lambda_k}\vb*{v}_k
+\label{eq:DecompositionEigen}
+\end{equation}
+
+実際，$\vb*{Ax} = \sum_{k} (b_k/ \lambda_k) \lambda_k\vb*{v}_k = \vb*{b}$が成立する．
+すなわち，以下に示す手順によっても解を得ることができる．
+
+\begin{enumerate}
+  \renewcommand{\theenumi}{\roman{enumi}}
+  \item 固有ベクトルの成分に分解する
+  \item 各成分を固有値で割る
+  \item 足し合わせる
+\end{enumerate}
+
+ラプラシアンの差分演算子$L$では固有ベクトルが三角関数であるため，分解と足し合わせをFFTで$O(NlogN)$の演算量で行える．
+
+1次元の周期境界（格子点$i=0,\dots,N-1,\quad f_N = f_0$）で2階微分（式~\ref{eq:LaplacianEQ}）を考える．
+FFTは(式~\ref{eq:LaplacianEQ_f_i})で定義され，$f_i$を波数$k$の成分$\widetilde{f}_k$に分解する．
+
+\begin{equation}
+  (Lf)_i =\frac{f_{i-1} -2 f_{i} + f_{i+1}}{\Delta^2}
+\label{eq:LaplacianEQ}
+\end{equation}
+
+\begin{equation}
+  \widetilde{f}_k = \sum_{i=0}^{N-1} f_i \exp\left( k \frac{-2 \pi i \sqrt{-1}}{N} \right)
+\label{eq:LaplacianEQ_f_i}
+\end{equation}
+
+この分解の基底である波数$k$の複素指数関数$f_{k,i} = \exp\bigl( k \cdot 2 \pi i \sqrt{-1}/N \bigr)$に差分演算子$L$を作用させると，$f_{k,i\pm1} = f_{k,i}\exp\bigl( \pm k \cdot 2 \pi \sqrt{-1}/N \bigr)$より(式~\ref{eq:LaplacianEQ_FFT})のようになる．
+
+\begin{equation}
+\begin{split}
+  (Lf_k)_i &= \frac{f_{k,i-1} -2 f_{k,i} + f_{k,i+1}}{\Delta^2}\\
+  &= \frac{\exp \bigl( k \frac{-2 \pi \sqrt{-1}}{N} \bigr) -2 +\exp \bigl( k \frac{2 \pi \sqrt{-1}}{N} \bigr)}{\Delta^2} f_{k,i}\\
+  &= - \frac{2-2\cos{\bigl(\frac{2\pi k}{N}\bigr)}}{\Delta ^2} f_{k,i}
+\label{eq:LaplacianEQ_FFT}
+\end{split}
+\end{equation}
+
+ここで$f_{k,N} = f_{k,0}$が成り立つため，$f_k$は周期境界条件を自動的に満たし，(式~\ref{eq:LaplacianEQ_FFT})は境界のセルでも成り立つ．
+すなわち$f_k$は$L$の固有ベクトルであり，(式~\ref{eq:LaplacianEQ_FFT})の右辺の係数が固有値である．
+固有値は波数$k$のみで決まり，格子点$i$にはよらない．
+そのため，$Lf$をFFTした$\widetilde{(Lf)}_k$は，$f$をFFTした各成分$\widetilde{f}_k$に固有値をかけるだけで
+
+\begin{equation}
+  \widetilde{(Lf)}_k = - \frac{2-2\cos{\bigl(\frac{2\pi k}{N}\bigr)}}{\Delta ^2}\widetilde{f}_k
+\label{eq:LaplacianEQ_FFT_k}
+\end{equation}
+
+と求まる．
+ラプラシアンの差分演算子$L$による演算では両隣の格子点の値が必要であったが，FFTによって波数成分ごとに独立に計算が済むことが重要である．
 
 \subsection{予測速度のHelmholtz方程式}
 \label{sec:FFT2HelmholtzEQ}
 
-\subsection{圧力方程式と蓋の境界条件}
+(式~\ref{eq:HelmholtzEQ})の右辺を$RHS$と書くとする．
+これに対して，両辺にFFTを行うと(式~\ref{eq:HelmholtzEQ_FFT})のようになる．
+ここで$\widetilde{\vb*{u}^*}$，$\widetilde{RHS}$はそれぞれ$\vb*{u}^*$，$RHS$をFFTしたものである．
+このとき$k_x,k_y,k_z$は各方向の波数を表す．
+また，$\widetilde{\vb*{u}^*}_{k_x,k_y,k_z}$の係数はスカラー量である．
+そのため，以下に示すような手順で解を得ることができる．
+
+\begin{enumerate}
+  \renewcommand{\theenumi}{\roman{enumi}}
+  \item $RHS$を3次元FFTによって波数分解し，$\widetilde{RHS}_{k_x,k_y,k_z}$を得る
+  \item 各波数成分$\widetilde{RHS}_{k_x,k_y,k_z}$を$\widetilde{\vb*{u}^*}_{k_x,k_y,k_z}$の係数で割り，$\widetilde{\vb*{u}^*}_{k_x,k_y,k_z}$を得る
+  \item $\widetilde{\vb*{u}^*}_{k_x,k_y,k_z}$をFFT逆変換し，$\vb*{u}^*$を得る
+\end{enumerate}
+
+\begin{equation}
+  \left[1 + \alpha \left(\frac{2-2\cos{\bigl(\frac{2\pi k_x}{N_x}\bigr)}}{\Delta x^2} 
+  + \frac{2-2\cos{\bigl(\frac{2\pi k_y}{N_y}\bigr)}}{\Delta y^2} 
+  + \frac{2-2\cos{\bigl(\frac{2\pi k_z}{N_z}\bigr)}}{\Delta z^2}\right)\right] \widetilde{\vb*{u}^*}_{k_x,k_y,k_z}
+  = \widetilde{RHS}_{k_x,k_y,k_z}
+\label{eq:HelmholtzEQ_FFT}
+\end{equation}
+
+\subsection{Possion方程式と蓋の境界条件}
 \label{sec:poissonEQandLidBoundaryCondition}
 
+本小節では(式~\ref{eq:PoissonEQ})に示すPoisson方程式のFFTによる解き方を説明する．
+本研究においては$z$方向の上端には蓋（滑り壁条件）が存在し，そこでは(式~\ref{eq:lidCondition})のように法線方向の速度が0である．
+
+\begin{equation}
+  w_{i,j,N_z-\frac{1}{2}} = 0
+\label{eq:lidCondition}
+\end{equation}
+
+すなわち，$z$方向はノイマン条件である．
+そのため，投影前後で蓋での法線方向速度を0とするには(式~\ref{eq:velocityCorrection})より，(式~\ref{eq:PoissonEQ_lid})を満たす必要がある．
+
+\begin{equation}
+  \left( \pdv{\delta p}{z} \right)_{蓋の面} = 0
+\label{eq:PoissonEQ_lid}
+\end{equation}
+
+また，容器の壁と羽根は圧力の方程式に入れず，IBMで扱う．
+そのためPoisson方程式を解く際に蓋以外の境界条件は現れない．
+
+$x$，$y$方向は周期境界であるから，\ref{sec:DifferenceOperatoEigenvalues}項と同じくFFTで対角化できる．
+一方，$z$方向はノイマン条件であるため，FFTの代わりに離散コサイン変換（DCT）を用いる．
+1次元の両端でノイマン条件（格子点$i=0,\dots,N-1$，境界はセルの面$i=-\frac{1}{2}$，$N-\frac{1}{2}$）で2階微分（式~\ref{eq:LaplacianEQ}）に対してDCTを行う．
+DCTは(式~\ref{eq:LaplacianEQ_f_i})の複素指数関数を余弦関数に置き換えた
+
+\begin{equation}
+  \widetilde{f}_k = \sum_{i=0}^{N-1} f_i \cos\left( k \frac{\pi (i + \frac{1}{2})}{N} \right)
+\label{eq:DCT}
+\end{equation}
+
+である．
+この分解の基底である波数$k$の余弦関数$f_{k,i} = \cos\bigl( k \pi (i + \frac{1}{2})/N \bigr)$に差分演算子$L$を作用させると，和積の公式$\cos(a-b) + \cos(a+b) = 2\cos a \cos b$より(式~\ref{eq:DCT_Laplacian})のようになる．
+
+\begin{equation}
+\begin{split}
+  (Lf_k)_i &= \frac{f_{k,i-1} -2 f_{k,i} + f_{k,i+1}}{\Delta^2}\\
+  &= \frac{\cos\bigl( k \frac{\pi (i - \frac{1}{2})}{N} \bigr) -2\cos\bigl( k \frac{\pi (i + \frac{1}{2})}{N} \bigr) +\cos\bigl( k \frac{\pi (i + \frac{3}{2})}{N} \bigr)}{\Delta^2}\\
+  &= - \frac{2-2\cos{\bigl(\frac{\pi k}{N}\bigr)}}{\Delta ^2} f_{k,i}
+\label{eq:DCT_Laplacian}
+\end{split}
+\end{equation}
+
+ここで$f_{k,-1} = f_{k,0}$，$f_{k,N} = f_{k,N-1}$が成り立つため，$f_k$は両端のノイマン条件（式~\ref{eq:PoissonEQ_lid}）を自動的に満たし，(式~\ref{eq:DCT_Laplacian})は境界のセルでも成り立つ．
+すなわち$f_k$は$L$の固有ベクトルであり，固有値は周期境界の場合（式~\ref{eq:LaplacianEQ_FFT}）の$2\pi k/N$を$\pi k/N$に置き換えたものとなる．
+したがって，$Lf$をDCTした$\widetilde{(Lf)}_k$は(式~\ref{eq:LaplacianEQ_FFT_k})と同様に
+
+\begin{equation}
+  \widetilde{(Lf)}_k = - \frac{2-2\cos{\bigl(\frac{\pi k}{N}\bigr)}}{\Delta ^2}\widetilde{f}_k
+\label{eq:DCT_Laplacian_k}
+\end{equation}
+
+となる．
+DCTとその逆変換もFFTと同様に$O(N \log N)$の演算量で計算できる．
+
+以上より，$x$，$y$方向にFFT，$z$方向にDCTを施すと(式~\ref{eq:PoissonEQ})は
+
+\begin{equation}
+  - \left[ \frac{2-2\cos{\bigl(\frac{2\pi k_x}{N_x}\bigr)}}{\Delta x^2}
+  + \frac{2-2\cos{\bigl(\frac{2\pi k_y}{N_y}\bigr)}}{\Delta y^2}
+  + \frac{2-2\cos{\bigl(\frac{\pi k_z}{N_z}\bigr)}}{\Delta z^2} \right] \widetilde{\delta p}_{k_x,k_y,k_z}
+  = \frac{1}{\rho\Delta t}\widetilde{(\div{\vb*{u}^*})}_{k_x,k_y,k_z}
+\label{eq:PoissonEQ_FFT}
+\end{equation}
+
+と波数ごとに独立した式になる．
+ここで$\widetilde{\delta p}$，$\widetilde{(\div{\vb*{u}^*})}$はそれぞれ$\delta p$，$\div{\vb*{u}^*}$を$x$，$y$方向にFFT，$z$方向にDCTしたものである．
+したがって，以下に示す手順で$\delta p$を得ることができる．
+
+\begin{enumerate}
+  \renewcommand{\theenumi}{\roman{enumi}}
+  \item $\div{\vb*{u}^*}$を$x$，$y$方向にFFT，$z$方向にDCTして波数分解し，$\widetilde{(\div{\vb*{u}^*})}_{k_x,k_y,k_z}$を得る
+  \item 各波数成分を(式~\ref{eq:PoissonEQ_FFT})の左辺の係数で割り，$\widetilde{\delta p}_{k_x,k_y,k_z}$を得る
+  \item $\widetilde{\delta p}_{k_x,k_y,k_z}$を$z$方向に逆DCT，$x$，$y$方向に逆FFTして実空間に戻し，$\delta p$を得る
+\end{enumerate}
+
+ただし，$(k_x,k_y,k_z) = (0,0,0)$の成分は係数が0となり割ることができない．
+これは周期境界とノイマン条件のもとでは$\delta p$に定数を加えても(式~\ref{eq:PoissonEQ})と(式~\ref{eq:PoissonEQ_lid})がともに成り立つためであり，この成分は$\widetilde{\delta p}_{0,0,0} = 0$とする．
+これは\ref{sec:SMACMethod}項で述べたように圧力の領域平均を0にそろえることに相当する．
 
 \section{埋め込み境界法}
 \label{sec:ImmersedBoundaryMethod}
 
+本節ではSTL形式の形状データからの計算領域での容器と羽根の作成方法とIBMへの適用方法について述べる．
+
+\subsection{STL形状の取り込みと内外判定}
+\label{sec:LoadSTLandin-outJudge}
+
+容器と羽根の形状は，表面を多数の三角形で表したSTLファイルから読み込む．
+各三角形の頂点の座標を計算座標に変換したうえで点が物体の内側にあるかを次に示す方法によって判定する．
+
+点$\vb*{q}$から$+x$方向に半直線を伸ばし，物体の表面の三角形と交わる回数を数える．
+閉じた物体では，半直線は物体に入るたびに出る．
+すなわち，内側の点からの半直線は表面を奇数回，外側の点からは偶数回交わる．
+したがって交点の数が奇数なら内側と判定する．
+半直線と三角形の交点はM\"{o}ller-Trumbore法で求める．
+三角形の頂点を$\vb*{v}_0$，$\vb*{v}_1$，$\vb*{v}_2$，半直線を$\vb*{o}+t \vb*{d} \quad \vb*{d}=(1,0,0)$とすると，交点は三角形の内部の点$\vb*{v}_0 + a (\vb*{v}_1 - \vb*{v}_0) + b (\vb*{v}_2 - \vb*{v}_0)$と一致する．
+これを$t$，$a$，$b$の連立一次方程式としてクラメルの公式を用いて解く．
+このとき，$\vb*{e}_1 = \vb*{v}_1 - \vb*{v}_0$，$\vb*{e}_2 = \vb*{v}_2 - \vb*{v}_0$，$\vb*{P} = \vb*{d} \times \vb*{e}_2$，$\vb*{T} = \vb*{o} - \vb*{v}_0$，$\vb*{Q} = \vb*{T} \times \vb*{e}_1$とすると(式~\ref{eq:cramer})となる．
+これに対して$a \geq 0$，$b \geq 0$，$a+b \leq 1$，$t \geq 0$の時に交わる．これの回数を各点に対して数えることで物体の内外判定できる．
+
+\begin{equation}
+  a = \frac{\vb*{T} \cdot \vb*{P}}{\vb*{e}_1 \cdot \vb*{P}},
+  \qquad
+  b = \frac{\vb*{d} \cdot \vb*{Q}}{\vb*{e}_1 \cdot \vb*{P}},
+  \qquad
+  t = \frac{\vb*{e}_2 \cdot \vb*{Q}}{\vb*{e}_1 \cdot \vb*{P}}
+\label{eq:cramer}
+\end{equation}
+
+\subsection{流体領域の決定}
+\label{sec:FluidAreaDetamination}
+
+まず，\ref{sec:LoadSTLandin-outJudge}項の方法で各セル中心が容器の内側にあるかを判定し，容器の内側の1つのセルを種として，固体でない隣のセル（上下左右6セル）を順に塗りつぶす．
+塗りつぶしが計算領域から出ないようにし，計算領域の端に達した場合は容器が閉じていないと判断する．
+並列計算においては各プロセスが担当の高さで塗りつぶし，境界の層を隣のプロセスと交換して，新しく塗られるセルがなくなるまで繰り返す．
+
+\subsection{体積分率型IBM}
+\label{sec:FractionalIBM}
+
+容器と羽根の境界条件は梶島らの体積分率型IBMで課す．各速度点の周りに格子幅の大きさの検査体積$\Delta x \times \Delta y \times \Delta z$をとり，その中で固体が占める体積の割合を体積分率$\alpha$とする(図~\ref{fig:FractionalIBM})．
+圧力補正後の速度$\vb*{u}^{**}$に対して(式~\ref{eq:ForceIBM})の力を加え，(式~\ref{eq:VelocityCorrectionIBM})とする．
+このとき，$\vb*{u}_p$はその点での固体の速度である．
+
+\begin{equation}
+  \vb*{f}_{IB} = \alpha \frac{\vb*{u}_p - \vb*{u}^{**}}{\Delta t}
+\label{eq:ForceIBM}
+\end{equation}
+
+\begin{equation}
+  \vb*{u}^{n+1} = \vb*{u}^{**} + \Delta t \vb*{f}_{IB} = (1 - \alpha)\vb*{u}^{**} + \alpha \vb*{u}_p
+\label{eq:VelocityCorrectionIBM}
+\end{equation}
+
+固体の内部（$\alpha = 1$）では速度は固体の速度に一致し，流体の内部（$\alpha = 0$）では補正しないということである．
+境界をまたぐ検査体積では固体と流体の体積の割合で重みをつけた速度となる．
+これにより，物体の表面が格子点と一致しなくても格子幅より細かい位置の情報が速度に反映される．
+式~\ref{eq:VelocityCorrectionIBM}の各成分は，その成分の速度点の$\alpha$で計算する．
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{example-image-16x9}
+  \caption{
+    体積分率型IBM．
+    (a)速度点のまわりの検査体積に個の点を置き，固体の内側にある点の割合を$\alpha$とする（図は2次元で示す）．
+    (b)投影後の速度を固体の速度と$\alpha$で重みをつけて足し合わせる．
+  }
+  \label{fig:FractionalIBM}
+\end{figure}
+
+\subsubsection{容器への適用}
+\label{sec:Vesselapply}
+
+容器は静止しているので$\vb*{u}_p = 0$であり，式~\ref{eq:VelocityCorrectionIBM}は$\vb*{u}^{n+1} = (1 - \alpha)\vb*{u}^{**}$となる．
+
+\subsubsection{羽根への適用}
+\label{sec:Impellerapply}
+
+羽根は$z$軸のまわりを角速度$\Omega = 2 \pi N$で回転する．
+固体の速度は剛体回転の速度(式~\ref{eq:ImpellerVelocity})である（$\vb*{x}_c$は回転軸上の点）．
+羽根の角度は毎ステップ$\theta^{n+1} = \theta^n + \Omega \Delta t$と進め，新しい角度での$\alpha$で式~\ref{eq:VelocityCorrectionIBM}を適用する．
+
+\begin{equation}
+  \vb*{u}_p = \Omega \vb*{e}_z \times (\vb*{x}_p - \vb*{x}_c) = (-\Omega(y-y_c),\quad \Omega(x-x_c),\quad 0)
+\label{eq:ImpellerVelocity}
+\end{equation}
+
+羽根の$\alpha$は角度とともに毎ステップ変化するのでSTLの三角形との交差判定を毎ステップ行うのは計算量が大きい．
+そこで初期化の際に，羽根に固定した座標系で$n_b = \Delta / 4$の細かい格子の各点が羽根の内側かどうかを\ref{sec:LoadSTLandin-outJudge}の方法によって求めておく．
+毎ステップでの$\alpha$の計算では，検査体積内の$4^3$個の点を角度$-\theta$だけ回転して羽根に固定した座標（式~\ref{eq:ImpellerPosition}）に直し，その点を含む細かい点での判定情報の値を読む．
+
+\begin{equation}
+\begin{split}
+  x_b &= x_c + (x - x_c)\cos\theta + (y - y_c)\sin\theta\\
+  y_b &= y_c - (x - x_c)\sin\theta + (y - y_c)\cos\theta\\
+  z_b &= z
+  \label{eq:ImpellerPosition}
+\end{split}
+\end{equation}
+
+羽根が流体に与えるトルクと動力は加えた力$\vb*{f}_{IB}$から式~\ref{eq:ImpellerToruq}で求める．
+
+\begin{equation}
+  T_z = \sum \rho \Delta V \left[ (\vb*{x} - \vb*{x}_c) \times \vb*{f}_{IB}\right]_z,
+  \qquad
+  P = \Omega T_z
+\label{eq:ImpellerToruq}
+\end{equation}
+
+ここで$\Delta V = \Delta x \Delta y \Delta z$はセルの体積であり，和は羽根の$\alpha$が0でない速度点についてとる．
+
+各ステップでは圧力補正後に羽根のIBM，容器のIBM，粒子のIBMの順に速度を書き換え，最後に流体領域外の速度を0にし，蓋の条件を課す．
+IBMで書き換えた後の速度は固体の境界付近で離散的な発散（式~\ref{eq:divergencU}）が厳密には0にはならないが次のステップの圧力補正によって修正される．
+
 \section{粒子と流体の連成}
 \label{sec:ParticleFluidCoupling}
 
-\section{接触計算の実装}
-\label{sec:ContactCalculation}
+細胞付きマイクロキャリアを模した粒子は直径$D = 2a$の有限サイズ剛体粒子として扱う．
+流体は粒子の内部も含めて液体の密度で解き，粒子は\ref{sec:FractionalIBM}項と同じ体積分率型IBMで流体と連成させる．
 
-\section{評価量の計算方法}
-\label{sec:MetricsCalculationMethod}
+\subsection{体積分率型IBMによる流体との連成}
+\label{sec:ParticleFluidCouplingbyIBM}
 
-\section{MPI並列化}
-\label{sec:MPIParallelization}
+粒子の表面の点$\vb*{x}$での剛体運動の速度は（式~\ref{eq:particleVelocity}）である．
+粒子の位置を更新した後，新しい位置での体積分率$\alpha$を用いて，式~\ref{eq:VelocityCorrectionIBM}と同様に速度を強制する（式~\ref{eq:ParticleCorrectionIBM}）．
+これにより粒子の内部の流体は粒子と一緒に剛体運動し，粒子の表面では流体の速度が粒子の速度に一致する．
+
+\begin{equation}
+  \vb*{u}_p = \vb*{U}_p + \vb*{\Omega}_p \times (\vb*{x} - \vb*{X}_p)
+\label{eq:particleVelocity}
+\end{equation}
+
+ここで$\vb*{X}_p$，$\vb*{U}_p$，$\vb*{\Omega}_p$はそれぞれ粒子の中心の位置，並進速度，角速度である．
+
+\begin{equation}
+  \vb*{u}^{n+1} = (1 - \alpha)\vb*{u}^{**} + \alpha \vb*{u}_p^{n+1}
+\label{eq:ParticleCorrectionIBM}
+\end{equation}
+
+粒子が流体から受ける力とトルクは次のステップの圧力補正直後の速度$\vb*{u}^{**}$から式~\ref{eq:TP_Fluid2Particles}で求める．
+和はその粒子にかかる（$\alpha > 0$の）すべての速度点についてとり，各速度点ではその方向の成分だけを足す．
+式~\ref{eq:TP_Fluid2Particles}は式~\ref{eq:ParticleCorrectionIBM}の強制で流体から取り去られる運動量$\rho \alpha (\vb*{u}^{**} - \vb*{u}_p) \Delta V$が作用・反作用により粒子に渡されることを表している．
+$\vb*{u}^{**}$は前のステップに強制した速度から対流・粘性・圧力によって1ステップの間に変化した速度である．
+その変化を引き戻すのに必要な力が流体が粒子に及ぼした力に相当する．
+
+粒子の$\alpha$は速度点まわりの検査体積に$8\times8\times8$個の点を置き，粒子の内部（中心から距離が$a$未満）にある点の割合として求める．
+
+力の測定（式~\ref{eq:TP_Fluid2Particles}）では前ステップの強制（式~\ref{eq:ParticleCorrectionIBM}）に用いたのと同じ速度点と$\alpha$を用いる．
+これにより強制で流体から取り去った運動量と粒子が受ける力が厳密に一致する．
+
+\begin{equation}
+  \vb*{F}_h = - \sum \rho \Delta V \alpha \frac{\vb*{u}_p - \vb*{u}^{**}}{\Delta t},
+  \qquad
+  \vb*{T}_h = - \sum (\vb*{x} - \vb*{X}_p) \times \rho \Delta V \alpha \frac{\vb*{u}_p - \vb*{u}^{**}}{\Delta t}
+\label{eq:TP_Fluid2Particles}
+\end{equation}
+
+\subsection{容器・羽根・蓋との隙間}
+\label{sec:DistanceVesselandImpellerLid}
+
+接触の判定には各粒子と容器・羽根・蓋との隙間と，接触面の法線が必要である．
+以下にそれぞれの接触面の法線方向を求める方法を示す．
+
+\subsubsection{容器}
+初期化の際に各セル中心から容器のSTLの最も近い三角形までの距離を求め，容器の内側を負，流体側を正とした符号付距離関数$\phi_v$を作る．
+点と三角形の距離はEricsonの最近点の方法で求め，符号は\ref{sec:LoadSTLandin-outJudge}項の内外判定で決める．
+各粒子について中心での$\phi_v$とその勾配を周囲8点のセル中心の値から3線形補間で求め，隙間を$s_v = \phi_v(\vb*{X}_p) - a$，法線（容器から粒子の向き）を$\vb*{n}_v = \grad{\phi_v} / |\grad{\phi_v}|$とする．
+
+\subsubsection{羽根}
+
+羽根は回転するので符号付き距離関数を毎ステップ作り直す代わりに羽根の内外判定を用いる．
+羽根の回転域の近くにある粒子についてFibonacci格子(\cite{})を用いて球面上に点を配置する．
+それぞれの点に対して中心からの距離$r$を$a-2\Delta$から$a+\delta_r+2\Delta$まで$\Delta/4$刻みで増やし，最初に羽根の内側に入る$r$を求める．
+全方向の最小値を$r_{\min}$とし，隙間を$r_{\min} - a$とする．
+法線は$r_{\min} + \Delta / 2$以内で当たった方向の平均の逆向き（羽根から粒子の向き）$\vb*{n}_{imp}$とし，接触点$\vb*{x}_{con} = \vb*{X}_p - r_{\min}\vb*{n}_{imp}$での羽根の速度$\Omega \vb*{e}_z \times (\vb*{x}_{con} - \vb*{x}_c)$を接触点の壁の速度として用いる．
+
+\subsubsection{蓋}
+
+蓋は常に$z$方向の$z = z_{lid}$に水平に存在するので，隙間は$s_{lid} = z_{lid} - Z_p - a$，法線は$- \vb*{e}_z$である．
+
+% \section{接触計算の実装}
+% \label{sec:ContactCalculation}
+
+% \section{評価量の計算方法}
+% \label{sec:MetricsCalculationMethod}
+
+% \section{MPI並列化}
+% \label{sec:MPIParallelization}
 
 \section{計算手順のまとめ}
 \label{sec:CaluculationStepsSummary}
+
+1ステップの計算手順を以下にまとめる．
+
+\begin{enumerate}
+  % \renewcommand{\theenumi}{\roman{enumi}}
+  \item のりしろ通信をする（速度，圧力）．
+  \item 予測速度を求める：対流項をWENO５で計算し，Helmholtz方程式(式~\ref{eq:HelmholtzEQ})をFFTで解く(式~\ref{eq:HelmholtzEQ_FFT})．
+  \item 圧力補正する：式~\ref{eq:PoissonEQ}により求めた$\delta p$により，式\ref{eq:velocityCorrection}と式\ref{eq:PressureCorrection}により速度と圧力を修正する．
+  \item 粒子が流体から受ける力$F$とトルク$T$を前のステップに強制した点と$\alpha$で式\ref{eq:TP_Fluid2Particles}から求まる．
+  \item 羽根の角度を進め，羽根と容器の体積分率型IBMで速度を強制する（式~\ref{eq:VelocityCorrectionIBM}）．
+  \item 粒子の運動を進める：容器・羽根との隙間と粒子同士の隙間を求め，接触力を計算して式\ref{}で速度・角速度・位置を更新する．
+  \item 留意sの新しい位置での$\alpha$を求め，式\ref{eq:particleVelocity} で速度を強制する．
+  \item 流体領域外の速度を0・蓋の条件を課す．
+  \item 対流項の値を次のステップのAdams-Bashforth法のために保存し，統計量やファイルを出力する．
+\end{enumerate}
 
 % 乱流の数値計算にはさまざまな手法が用いられてきた．
 % スペクトル法とは適切な性質をもつ基底関数により物理量を波数空間に展開することで方程式を数値的に解く手法であり，高精度な反面領域で問題を考える領域形状が単純なものに制限される~\cite{Ishioka_spectral}．
@@ -294,52 +642,5 @@ Crank-Nicolson法は時間2次精度で，線形の拡散方程式に対して�
 % 本研究で用いるスペクトル要素法とは，1980年代に提唱された「スペクトル法の精度と有限要素法の一般性を融合した\footnote{``combines the generality of the finite element method with the accuracy of spectral techniques''~\cite{Patera1984}}」計算手法である~\cite{karniadakis2005spectral}．
 
 
-% \section{三次元円柱座標系におけるスペクトル要素Fourier法}
-% \label{sec:SpectralElementFourierMethod}
 
-% 本研究では三次元円柱座標系\(\vb*{x} = (z,r,\theta)\)で
-% \begin{itemize}
-%   \item 周方向（\(\theta\)方向）に一次元Fourierスペクトル法
-%   \item 軸・半径方向（\(z,r\)方向）に二次元スペクトル要素法
-% \end{itemize}
-% を組み合わせたスペクトル要素Fourier法（spectral element-Fourier method）~\cite{Karniadakis1991,Blackburn2004}を実装した．
-
-% \subsection{三次元円柱座標系の非圧縮Navier-Stokes方程式}
-% \label{subsec:SEFM_CylindricalN-S}
-
-% 無次元化された非圧縮Navier-Stokes方程式
-% \begin{empheq}[left=\empheqlbrace]{align}
-%   \pdv{\vb*{u}}{t} + \vb*{N}(\vb*{u}) &= - \grad p + \frac{1}{\Re} \laplacian \vb*{u}
-%   \label{eq:SEFM_CNS_NavierStokesEq} \\
-%   \div \vb*{u} &= 0
-%   \label{eq:SEFM_CNS_InCompressibility}
-% \end{empheq}
-% を用いる．
-
-% \subsubsection{支配方程式の対角化}
-
-% 円柱座標系に起因する\(v_k, w_k\)の方程式の右辺に現れた余分な項を，対角化
-% \begin{empheq}[left=\empheqlbrace]{align}
-%   \tilde{v}_k &= v_k +\mathrm{i} w_k \nonumber \\
-%   \tilde{w}_k &= v_k -\mathrm{i} w_k \nonumber \\
-%   \qty[\tilde{\vb*{N}} (\vb*{u})_r]_k &= \qty[\vb*{N} (\vb*{u})_r]_k +\mathrm{i} \qty[\vb*{N} (\vb*{u})_\theta]_k
-%   \label{eq:SEFM_CNS_Diagonalisation} \\
-%   \qty[\tilde{\vb*{N}} (\vb*{u})_\theta]_k &= \qty[\vb*{N} (\vb*{u})_r]_k -\mathrm{i} \qty[\vb*{N} (\vb*{u})_\theta]_k \nonumber
-% \end{empheq}
-% で消去する．
-% \begin{tcolorbox}
-%   ここでは4行だての数式にひとつだけ式番号をつけるため，1--2，4行目に\texttt{nonumber}コマンドを付加しているが，そのために式番号が3行目に表示されてしまっている（4行の真ん中ではない）．
-%   いろいろなやり方があるようだが，\texttt{empheq}パッケージと相性の良い方法が見つけられていない．
-% \end{tcolorbox}
-
-% \subsubsection{支配方程式の対称化}
-
-% 対角化された支配方程式に存在する\(1/r^2\)に関する特異点を除去するために\(r\)を乗じ，対称化された支配方程式と非圧縮条件
-% \begin{empheq}[left=\empheqlbrace]{align}
-%   \pdv{r u_k}{t} + r \qty[\vb*{N} (\vb*{u})_z]_k &= - r\pdv{z} p_k + \frac{1}{\Re} \qty( \pdv{z} r \pdv{z} + \frac{1}{r} \pdv{r} r \pdv{r} - \frac{k^2}{r} ) u_k \nonumber \\
-%   \pdv{r \tilde{v}_k}{t} + r \qty[\tilde{\vb*{N}} (\vb*{u})_r]_k &= - \qty(r\pdv{r} - k) p_k + \frac{1}{\Re} \qty( \pdv{z} r \pdv{z} + \pdv{r} r \pdv{r} - \frac{(k+1)^2}{r} ) \tilde{v}_k \nonumber \\
-%   \pdv{r \tilde{w}_k}{t} + r \qty[\tilde{\vb*{N}} (\vb*{u})_\theta]_k &= - \qty(r\pdv{r} + k) p_k + \frac{1}{\Re} \qty( \pdv{z} r \pdv{z} + \pdv{r} r \pdv{r} - \frac{(k-1)^2}{r} ) \tilde{w}_k
-%   \label{eq:SEFM_CNS_coupled} \\
-%   \pdv{r u_k}{z} + \pdv{r v_k}{r} &+ \mathrm{i} k w_k = 0 \nonumber
-% \end{empheq}
-% を得る．
+% 粒子の中心位置$\vb*{X}_p$，$速度\vb*{U}_p$，$角速度\vb*{\Omega}_p$はNewtonとEulerの運動方程式（式~\ref{}）に従う．
