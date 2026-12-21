@@ -2,15 +2,43 @@
 \label{chap:StatisticalUniversalityAndDynamicsOfTurbulence}
 % prefix: SUADOT
 
-本章では，今日の乱流理論の基礎となっているKolmogorovの理論を局所平衡仮説を軸にまとめる．
-まず~\ref{sec:TurbulenceAndEnergyCascadePicture}節で乱流とその現象論的描像であるエネルギカスケード描像を導入する．
-
-
 \section{計算対象}
 \label{sec:CalculateTarget}
 
+計算対象はバイオリアクタと呼ばれる細胞培養を想定した小型の撹拌槽である．容器と羽根の形状は3次元スキャナによってSTLファイル化されたものをデータとして読み込む．
+容器の外形は水平方向に$24$mm $\times$ $24$mm，高さ$31$mm，内径は$21$mmである．
+羽根の直径は$D_{imp} = 18.0$mmであり，鉛直な回転軸（$z$軸）の周りを一定の回転数$N$で回転する．
+液体は水とし，外底から高さ$17$mm（約$5.1$mL）まで満たす．
+液中には直径$D = 0.25$mm，密度比$\rho_p / \rho_f =1.03$の剛体球粒子を液量に対する体積分率$5$\%だけ入れる．
+これは細胞培養に用いられるマイクロキャリア（Cytodex 1）を想定した値である．
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{example-image-16x9}
+  \caption{
+    バイオリアクタ（撹拌槽と羽根）のSTLデータを可視化したもの．
+    容器の外形は水平方向に$24$mm $\times$ $24$mm，高さ$31$mm，内径は$21$mmである．
+  }
+  \label{fig:BioreactorSTL}
+\end{figure}
+
 \section{流体の支配方程式}
 \label{sec:LiquidGoverningEquation}
+
+流体は非圧縮性Newton流体とする．
+質量保存を表す連続の式と運動量保存を表すNavier-Stokes方程式はそれぞれ式~\ref{eq:contiuityEQ}，式~\ref{eq:NavierStokesEQ}と表される．
+このとき，速度を$\vb*{u} = (u,v,w)$，圧力を$p$，密度を$\rho$，粘度を$\mu$としている．
+
+\begin{empheq}[left=\empheqlbrace]{align}
+  \div{\vb*{u}} &= 0
+  \label{eq:contiuityEQ} \\
+  \pdv{\vb*{u}}{t} + \div (\vb*{u}\vb*{u}) &= - \frac{1}{\rho} \grad{p} + \frac{\mu}{\rho} \laplacian{\vb*{u}} + \vb*{f}_{IB}
+  \label{eq:NavierStokesEQ}
+\end{empheq}
+
+
+ここで，$\vb*{f}_{IB}$は容器・羽根・粒子の境界条件を満たすために加える力（\ref{sec:ImmersedBoundaryMethod}節，\ref{sec:ParticleFluidCoupling}節）である．
+式~\ref{eq:NavierStokesEQ}の左辺第二項の対流項は連続の式（式~\ref{eq:contiuityEQ}）を用いて$\div (\vb*{u}\vb*{u}) = (\vb*{u} \cdot \nabla)\vb*{u}$と書き換えられるが本研究では発散形（式~\ref{eq:NavierStokesEQ}）で離散化する．
 
 \section{境界条件}
 \label{sec:BoundaryCondition}
@@ -18,8 +46,112 @@
 \section{粒子の運動方程式}
 \label{sec:ParticleMotinonEquation}
 
+粒子の中心位置$\vb*{X}_p$，速度$\vb*{U}_p$，角速度$\vb*{\Omega}_p$はNewtonとEulerの運動方程式（式~\ref{eq:ParticleMotionEQ}）に従う．
+ここで$a = D/2$は粒子の半径，$V_p = \frac{\pi}{6} D^3$は粒子の体積，$m = \rho_p V_p$は粒子の質量，$I = \frac{2}{5}ma^2$は慣性モーメント，$\vb*{F}_h$，$\vb*{T}_h$は流体から受ける力とトルク，$\vb*{F}_c$，$\vb*{T}_c$は接触力から受ける力とトルク，$\vb*{e}_z$は鉛直上向きの単位ベクトルである．
+流体の計算では重力と静水圧がつり合う分を差し引いており，液体だけの計算では流体に重力はかからない．
+そのため重力と浮力の合力である水中での重さ$(\rho_p - \rho_f) V_p g$を粒子の運動方程式に直接加える．
+
+\begin{equation}
+  m \frac{d \vb*{U}_p}{d t} = \vb*{F}_h + \vb*{F}_c - (\rho_p - \rho_f) V_p g \vb*{e}_z,
+  \qquad
+  I \frac{d \vb*{\Omega}_p}{d t} = \vb*{T}_h + \vb*{T}_c,
+  \qquad
+  \frac{d \vb*{X}_p}{d t} = \vb*{U}_p
+\label{eq:ParticleMotionEQ}
+\end{equation}
+
+時間積分は位置の更新に対して次のステップの速度を用いる．半陰的Euler法とする．
+離散化を行った式を式~\ref{eq:ParticleVelocityEQ}，式~\ref{eq:ParticleAngularVelocityEQ}，式~\ref{eq:ParticlePositionEQ}に示す．
+
+\begin{empheq}[left=\empheqlbrace]{align}
+  \vb*{U}_p^{n+1} &= \vb*{U}_p^{n} + \frac{\Delta t}{m} \Bigl(\vb*{F}_h + \vb*{F}_c - (\rho_p - \rho_f) V_p g \vb*{e}_z\Bigr)
+  \label{eq:ParticleVelocityEQ} \\
+  \vb*{\Omega}_p^{n+1} &= \vb*{\Omega}_p^{n} + \frac{\Delta t}{I} (\vb*{T}_h + \vb*{T}_c)
+  \label{eq:ParticleAngularVelocityEQ} \\
+  \vb*{X}_p^{n+1} &= \vb*{X}_p^{n} + \Delta t \vb*{U}_p^{n+1}
+  \label{eq:ParticlePositionEQ}
+\end{empheq}
+
+
 \section{接触力のモデル}
 \label{sec:ContactForceModel}
+
+粒子同士，粒子と容器・羽根・蓋の接触はソフトスフィアモデル（離散要素法．DEM）~\cite{cundall1979discrete}で扱う（図~\ref{fig:ParticleModel}）．
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{example-image-16x9}
+  \caption{
+    ソフトスフィアの接触モデル．法線方向は線形ばねとダッシュポット，接線方向には履歴を持つバネ（Cundall-Strack）とダッシュポットにCoulomb摩擦による上限を加える．
+  }
+  \label{fig:ParticleModel}
+\end{figure}
+
+マイクロキャリアの表面には細胞の層による凹凸があることを想定し，表面の間の隙間$s$が$\delta_r = 0.025D$（$D = 0.25$mmで$6.25\mu$m）より狭くなった時に接触したとみなす．
+このときのめり込みを$\delta = \delta_r - s$とし，線形ばねとダッシュポットによる法線方向の力(式~\ref{eq:NormalDirectionForce})を相手から離れる向き（$-f_n \vb*{n}$）に加える．
+ここで$\vb*{n}$は粒子の中心から接触点（相手）に向かう単位ベクトルである．
+$\dot{\delta}$は接触点同士が近づく速度であり，maxにより引き合う力は生じないようにする．$\delta_r$より広い隙間の流れは格子上で（IBM）で解き，潤滑力の補正は加えない．
+
+\begin{equation}
+  f_n = \max\left( 0, k_n \delta + \eta_n \dot{\delta} \right)
+\label{eq:NormalDirectionForce}
+\end{equation}
+
+接線方向にはCundallとStrackによる履歴を持つバネを用いる．接触点の滑りの速度$\vb*{v}_t$（相手に対する接触点の相対速度の接線成分）を接触している間積算した変位$\vb*{\xi}$を持つ．
+これによって接線方向の力を毎ステップ計算する（式~\ref{eq:TangentialForce}）．
+
+\begin{equation}
+\begin{split}
+  \vb*{\xi} &\leftarrow \frac{\abs{\vb*{\xi}}}{\abs{\vb*{\xi} - (\vb*{\xi} \cdot \vb*{n}) \vb*{n}}}\Bigl[ \vb*{\xi} - (\vb*{\xi} \cdot \vb*{n}) \vb*{n} \Bigr] + \vb*{v}_t \Delta t\\
+  \vb*{F}_t &= - k_t \vb*{\xi} - \eta_t \vb*{v}_t
+\label{eq:TangentialForce}
+\end{split}
+\end{equation}
+
+第1式の前半は接触面の向き$\vb*{n}$が変わった時に$\vb*{\xi}$を大きさを保ったまま新しい接平面に回す操作である．$\abs{\vb*{F}_t} > \mu_f f_n$の場合は滑りが生じているとみなし，$\vb*{F}_t$の大きさを$\mu_f f_n$に縮め（Coulomb摩擦），$\vb*{\xi} = -(\vb*{F}_t + \eta_t \vb*{v}_t) / k_t$と変位も合わせる．
+摩擦係数は$\mu_f = 0.1$とした．
+接触点は中心から$\vb*{n}$の向きに$a$の位置にあるとし，接触力を$\vb*{F}_c = -f_n \vb*{n} + \vb*{F}_t$，そのトルクを$\vb*{T}_c = a \vb*{n} \times \vb*{F}_t$とする．
+壁との接触では，\ref{sec:DistanceVesselandImpellerLid}項で求める壁から粒子に向かう法線を用いて，$\vb*{n} = -\vb*{n}_v$（容器），$-\vb*{n}_{imp}$（羽根），$\vb*{e}_z$（蓋）である．
+$\vb*{\xi}$は接触している間だけ保持し，離れたら0に戻す．
+粒子同士の接触では接触している粒子の組ごとに$\vb*{\xi}$を保持する．
+
+ばねとダッシュポットの係数$k_n$，$\eta_n$は物性値からではなく，接触時間$t_c$と反発係数$e$から決定する．
+接触中のめり込みの運動は相対運動の換算質量$m^*$を用いて式~\ref{eq:MKCEQ}に従う．
+ここで換算質量は$m^* = m_1m_2 / (m_1 + m_2)$であり，二つの物体にかかる力$\pm f$から相対位置の加速度を求めると$\ddot{\delta} = -f(1/m_1 + 1/m_2) = -f / m^*$となることから導かれる．
+すなわち2物体の衝突は質量$m^*$の1物体が固定したばねとダッシュポットにぶつかる問題に置き換えられる．
+壁との接触では壁の質量を無限大と考え，$m^* = m$，粒子同士では$m^* = m/2$である．
+
+\begin{equation}
+  m^* \ddot{\delta} + \eta_n \dot{\delta} + k_n \delta = 0
+\label{eq:MKCEQ}
+\end{equation}
+
+近づく速さ$v_0$で接触し始めたときの式~\ref{eq:MKCEQ}の解は式~\ref{eq:AnsMKCEQ}となる．
+
+\begin{equation}
+  \delta(t) = \frac{v_0}{\sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}} \exp{-(\eta_n / 2 m^*) t} \sin(\sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}\, t)
+\label{eq:AnsMKCEQ}
+\end{equation}
+
+$\delta$が0に戻るまでの時間は半周期$t_c = \pi / \sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}$である．
+その時の速度は$v_0 \exp{-(\eta_n / 2 m^*) t_c}$なので反発係数は$e = \exp{-(\eta_n / 2 m^*) t_c}$となる．
+これらを$k_n$，$\eta_n$について解くと式~\ref{eq:AnsKEta}が得られる．
+
+\begin{equation}
+  k_n = m^* \frac{\pi^2 + (\ln e)^2}{t_c^2},
+  \qquad
+  \eta_n = -\frac{2 m^* \ln e}{t_c}
+\label{eq:AnsKEta}
+\end{equation}
+
+接線方向の係数は$k_t = \frac{2}{7}k_n$，$\eta_t = \frac{2}{7}\eta_n$とした．
+
+線形モデルでは$t_c$，$e$が衝突の速さ$v_0$に依存しないのでこの2つで衝突の性質が決まる．
+$e$は衝突前後の相対速度の大きさの比であり（衝突で失われる運動エネルギーの割合は$1 - e^2$），$e=0.1$とした．
+一方，実際の硬さから求まる$t_c$は非常に短く，それに合わせて$\Delta t$を小さくするのは現実的ではない．
+そこで$t_c$は陽解法で安定に積分できる長さとして$t_c = 6 \Delta t$とした．
+
+
 
 % \section{無次元化と無次元数}
 % \label{sec:ContactForceModel}
@@ -27,50 +159,37 @@
 % \section{評価量の定義}
 % \label{sec:ContactForceModel}
 
-乱流とは流体が時空間的にきわめて乱れたふるまいをする現象であり，身の回りのいたるところでみられる．
-乱流を普遍的に記述することは理学的にも工学的にも重要な問題であり，長年に渡り膨大な研究がおこなわれてきた~\cite{tennekes1972first,Landau1987Fluid,KidaYanase,frisch1995tlk}．
-\begin{tcolorbox}
-  複数の文献を一度に引用する場合，\texttt{cite}コマンドを複数使うのではなく上記のようにする．
-\end{tcolorbox}
+% 乱流とは流体が時空間的にきわめて乱れたふるまいをする現象であり，身の回りのいたるところでみられる．
+% 乱流を普遍的に記述することは理学的にも工学的にも重要な問題であり，長年に渡り膨大な研究がおこなわれてきた~\cite{tennekes1972first,Landau1987Fluid,KidaYanase,frisch1995tlk}．
+% \begin{tcolorbox}
+%   複数の文献を一度に引用する場合，\texttt{cite}コマンドを複数使うのではなく上記のようにする．
+% \end{tcolorbox}
 
-非圧縮流体の運動はNavier-Stokes方程式と非圧縮条件
-\begin{empheq}[left=\empheqlbrace]{align}
-  \pdv{\vb*{u}}{t} + \qty(\vb*{u} \vdot \grad) \vb*{u} &= - \grad{p} + \frac{1}{\Re} \laplacian{\vb*{u}}
-  \label{eq:LEHASU_NavierStokesEq} \\
-  \div{\vb*{u}} &= 0
-  \label{eq:LEHASU_InCompressibility}
-\end{empheq}
-\begin{tcolorbox}
-  複数行だての数式を執筆するのに\texttt{empheq}パッケージを，ベクトルや演算子の記述に\texttt{physics}パッケージを用いている．
-\end{tcolorbox}
-で記述される．
-これらの方程式は流れのマクロな特徴速さスケール\(U\)と特徴長さスケール\(L\)で無次元化されており，無次元量であるReynolds数
-\begin{equation}
-  \Re \equiv \frac{UL}{\nu}
-  \label{eq:LEHASU_DefOfReynoldsNumber}
-\end{equation}
-に支配されている．
-ただし，\(\nu\)は流体の動粘性係数である．
-\(\Re\)は流体に作用する慣性と粘性の比，非線形項と線形項の比，あるいは流れに注入されるエネルギ流束の大きさを表すパラメータなどと表現される~\cite[p.~8, p.~409]{Tatsumi}．
-\begin{tcolorbox}
-  参考文献でページ数まで指定したい場合，上記のようにする．
-\end{tcolorbox}
-一般に\(\Re\)が\(\order{10^3}\)を超えると流れは乱流となる．
+% 非圧縮流体の運動はNavier-Stokes方程式と非圧縮条件
 
-乱流を説明する現象論として，Richardsonの提唱したエネルギカスケード描像がある~\cite{Goto2017a,GotoJPS2018}．
-その模式図を図~\ref{fig:EnergyCascade_Schematic.pdf}に示す~\cite{gotolab}．
-\begin{figure}[!t]
-  \centering
-  \includegraphics[bb=0.000000 0.000000 594.189270 578.870117, width=0.6\textwidth]{EnergyCascade_Schematic.pdf}
-  \caption{
-    エネルギカスケード描像の模式図．
-    図の上部が大スケール渦，下部が小スケール渦を表し，エネルギが大スケールから小スケールに（上から下に）「カスケード」する様子を模式的に示している．
-  }
-  \label{fig:EnergyCascade_Schematic.pdf}
-\end{figure}
-この描像は乱流をさまざまなスケールの渦を用いて説明する．
-まず，境界条件や外力によってマクロな長さスケール\(L\)程度の渦にエネルギが注入される．
-エネルギを持った大スケール渦は自身より小さな渦を生成し，これにエネルギを伝達する．
-このエネルギ伝達が繰り返しおこなわれることで，エネルギが漸次より小さなスケールに「カスケード」する．
-最終的に粘性が支配するスケール\(\eta\)程度の渦に伝達されたエネルギは熱として散逸する．
-エネルギカスケードは次節以降で述べるKolmogorovの乱流理論の骨子となる重要な描像である．
+% \begin{tcolorbox}
+%   複数行だての数式を執筆するのに\texttt{empheq}パッケージを，ベクトルや演算子の記述に\texttt{physics}パッケージを用いている．
+% \end{tcolorbox}
+% で記述される．
+% これらの方程式は流れのマクロな特徴速さスケール\(U\)と特徴長さスケール\(L\)で無次元化されており，無次元量であるReynolds数
+% \begin{equation}
+%   \Re \equiv \frac{UL}{\nu}
+%   \label{eq:LEHASU_DefOfReynoldsNumber}
+% \end{equation}
+% に支配されている．
+% ただし，\(\nu\)は流体の動粘性係数である．
+% \(\Re\)は流体に作用する慣性と粘性の比，非線形項と線形項の比，あるいは流れに注入されるエネルギ流束の大きさを表すパラメータなどと表現される~\cite[p.~8, p.~409]{Tatsumi}．
+% \begin{tcolorbox}
+%   参考文献でページ数まで指定したい場合，上記のようにする．
+% \end{tcolorbox}
+% 一般に\(\Re\)が\(\order{10^3}\)を超えると流れは乱流となる．
+
+% \begin{figure}[!t]
+%   \centering
+%   \includegraphics[bb=0.000000 0.000000 594.189270 578.870117, width=0.6\textwidth]{EnergyCascade_Schematic.pdf}
+%   \caption{
+%     エネルギカスケード描像の模式図．
+%     図の上部が大スケール渦，下部が小スケール渦を表し，エネルギが大スケールから小スケールに（上から下に）「カスケード」する様子を模式的に示している．
+%   }
+%   \label{fig:EnergyCascade_Schematic.pdf}
+% \end{figure}

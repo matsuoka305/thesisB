@@ -2,8 +2,8 @@
 \label{chap:NumericalMethod}
 
 本章では，撹拌槽内の流れと細胞付きマイクロキャリアを模した微小な有限サイズ剛体粒子の運動を同時に解くために用いた数値解析手法について述べる．
-流れは非圧縮性Navier-Stokes方程式をスタガード格子上で差分法により解き，時間発展にはSMAC法を用いる．容器と羽根はSTL形式の形状データから作成し，梶島らの体積分率型の埋め込み境界法(Immersed Boundary Method，以下IBM)で表す．
-粒子は同じ体積分率型IBMで流体と連成させ，粒子同士，粒子と壁の接触はソフトスフィアモデルで扱う．また，粘性項と圧力の方程式は高速Fourier変換（FFT）を用いて解き，計算全体をMPI並列化する．
+流れは非圧縮性Navier-Stokes方程式をスタガード格子上で差分法により解き，時間発展にはSMAC法~\cite{amsden1970simplified}を用いる．容器と羽根はSTL形式の形状データから作成し，梶島らの体積分率型の埋め込み境界法(Immersed Boundary Method，以下IBM)~\cite{kajishima2001turbulence}で表す．
+粒子は同じ体積分率型IBMで流体と連成させ，粒子同士，粒子と壁の接触はソフトスフィアモデル~\cite{cundall1979discrete}で扱う．また，粘性項と圧力の方程式は高速Fourier変換（FFT）を用いて解き，計算全体をMPI並列化する．
 
 % 計算プログラムは気液二相流(自由表面の変形)も扱えるようにした．ただし，粒子を含む本計算では，計算コストを抑えるため液
 % \ref{sec:BasisOfSpectralElementMethod}節でスペクトル要素法の基礎をまとめる．
@@ -74,7 +74,7 @@
 
 
 のように，運ぶ速度$a$は面の両側の速度点の算術平均で求める．
-面での値$\hat{u}$は，$a$の向きに応じて風上側に偏った5次精度のWENO法（Weighted Essentially Non-Oscillatory法，以下WENO5）で補間する．
+面での値$\hat{u}$は，$a$の向きに応じて風上側に偏った5次精度のWENO法（Weighted Essentially Non-Oscillatory法，以下WENO5）~\cite{jiang1996efficient}で補間する．
 $y$，$z$方向の運動量も同様である．
 流束の形で書くことにより，検査体積から出る流束は隣の検査体積に入る流束と等しくなり，運動量が離散的に保存される．
 
@@ -170,7 +170,7 @@ $a<0$の場合には面の右側の5点$q_{i-1},\ldots ,q_{i+3}$を左右反転�
 \label{sec:SMACMethod}
 非圧縮流れでは，連続の式は速度場に発散が0であることを課すだけで，圧力の時間変化を直接与えない．
 圧力は速度場が連続の式を満たすように決まる量である．
-そこで本研究ではAmsdenとHarlowによるSMAC法（Simplified Marker and Cell法）を用い，1ステップを以下に示す二つの段階に分ける．
+そこで本研究ではAmsdenとHarlowによるSMAC法（Simplified Marker and Cell法）~\cite{amsden1970simplified}を用い，1ステップを以下に示す二つの段階に分ける．
 
 \begin{enumerate}
   \renewcommand{\theenumi}{\roman{enumi}}
@@ -224,8 +224,8 @@ $\delta p$を求め，速度と圧力をそれぞれ式~\ref{eq:velocityCorrecti
 
 \subsubsection{ 対流項：2次精度Adams-Bashforth法}
 対流項は非線形であり，陰的に解くのが難しいため陽解法の2次精度Adams-Bashforth法（式~\ref{eq:AB2}）を用いる．
-これは$f^{n+1}$を$t^n$まわりでTaylor展開し，$\partial g/ \partial t$を$(g^n - g^{n-1}/\Delta t)$で近似したものである．
-最初のステップ（および粒子を投入した直後のステップ）では$g^{n-1}$がぞんざいしないため．1次精度のEuler陽解法$f^{n+1} = f^n + \delta t g^n$を用いる．
+これは$f^{n+1}$を$t^n$まわりでTaylor展開し，$\partial g/ \partial t$を$(g^n - g^{n-1})/\Delta t$で近似したものである．
+最初のステップ（および粒子を投入した直後のステップ）では$g^{n-1}$が存在しないため，1次精度のEuler陽解法$f^{n+1} = f^n + \Delta t g^n$を用いる．
 
 \begin{equation}
   f^{n+1} = f^n + \Delta t \left( \frac{3}{2}g^n - \frac{1}{2}g^{n-1} \right)
@@ -234,7 +234,7 @@ $\delta p$を求め，速度と圧力をそれぞれ式~\ref{eq:velocityCorrecti
 
 \subsubsection{ 粘性項：Crank-Nicolson法}
 拡散項を陽解法で積分すると安定のために3次元において$\nu \Delta t / \Delta^2 \leqslant 1/6$程度の制限がかかる．
-そのため，格子を細かくすると時間刻みを格子幅の2条に比例して小さくしなければならない．
+そのため，格子を細かくすると時間刻みを格子幅の2乗に比例して小さくしなければならない．
 そこで粘性項には陰解法のCrank-Nicolson法（式~\ref{eq:CN}）を用いる．
 Crank-Nicolson法は時間2次精度で，線形の拡散方程式に対して無条件安定である．
 
@@ -243,15 +243,15 @@ Crank-Nicolson法は時間2次精度で，線形の拡散方程式に対して�
 \label{eq:CN}
 \end{equation}
 
-\subsubsection{ 圧力項：Euler陽解法法}
+\subsubsection{ 圧力項：Euler陽解法}
 圧力は瞬間ごとの速度場が連続の式を満たすように決まる量であり，SMAC法の予測段階では前ステップの値$p^n$を用いる．
 
-以上をまとめると予測速度$\vb*{u}^*$に対する方程式は$\alpha  \nu \Delta t / 2$として式となる．
+以上をまとめると予測速度$\vb*{u}^*$に対する方程式は$\alpha = \nu \Delta t / 2$として式~\ref{eq:HelmholtzEQ}となる．
 左辺の作用素$1-\alpha L$は速度の3成分それぞれに独立にかかるので式は成分ごとの3つのHelmholtz方程式である．
 これのFFTによって解く方法を\ref{sec:FFT2HelmholtzEQ}項で述べる．
 
 \begin{equation}
-  \left( 1 - \alpha L\right) \vb*{u}^* = \vb*{u}^n + \alpha L \vb*{u}^n + \Delta t \left(-\frac{1}{\rho}\div{p^n} + \frac{3}{2}\vb*{A}^n - \frac{1}{2}\vb*{A}^{n-1}\right)
+  \left( 1 - \alpha L\right) \vb*{u}^* = \vb*{u}^n + \alpha L \vb*{u}^n + \Delta t \left(-\frac{1}{\rho}\grad{p^n} + \frac{3}{2}\vb*{A}^n - \frac{1}{2}\vb*{A}^{n-1}\right)
 \label{eq:HelmholtzEQ}
 \end{equation}
 
@@ -261,7 +261,7 @@ Crank-Nicolson法は時間2次精度で，線形の拡散方程式に対して�
 
 (式~\ref{eq:HelmholtzEQ})で示すHelmholtz方程式と(式~\ref{eq:PoissonEQ})で示すPossion方程式はどちらも$N_x,N_y,N_z$元の連立1次方程式である．
 本研究においては$576 \times 576 \times 576 \approx 1.35 \times 10^8$元となり，SOR法などの反復法では収束までの反復回数が格子数とともに増えるため現実的ではない．
-そこで周期境界の下で差分演算子が三角関数で対角化されることを利用し，高速フーリエ変換（FFT）で解く．
+そこで周期境界の下で差分演算子が三角関数で対角化されることを利用し，高速フーリエ変換（FFT）~\cite{frigo2005design}で解く．
 
 \subsection{差分演算子の固有値}
 \label{sec:DifferenceOperatoEigenvalues}
@@ -444,7 +444,7 @@ DCTとその逆変換もFFTと同様に$O(N \log N)$の演算量で計算でき�
 閉じた物体では，半直線は物体に入るたびに出る．
 すなわち，内側の点からの半直線は表面を奇数回，外側の点からは偶数回交わる．
 したがって交点の数が奇数なら内側と判定する．
-半直線と三角形の交点はM\"{o}ller-Trumbore法で求める．
+半直線と三角形の交点はM\"{o}ller-Trumbore法~\cite{moller1997fast}で求める．
 三角形の頂点を$\vb*{v}_0$，$\vb*{v}_1$，$\vb*{v}_2$，半直線を$\vb*{o}+t \vb*{d} \quad \vb*{d}=(1,0,0)$とすると，交点は三角形の内部の点$\vb*{v}_0 + a (\vb*{v}_1 - \vb*{v}_0) + b (\vb*{v}_2 - \vb*{v}_0)$と一致する．
 これを$t$，$a$，$b$の連立一次方程式としてクラメルの公式を用いて解く．
 このとき，$\vb*{e}_1 = \vb*{v}_1 - \vb*{v}_0$，$\vb*{e}_2 = \vb*{v}_2 - \vb*{v}_0$，$\vb*{P} = \vb*{d} \times \vb*{e}_2$，$\vb*{T} = \vb*{o} - \vb*{v}_0$，$\vb*{Q} = \vb*{T} \times \vb*{e}_1$とすると(式~\ref{eq:cramer})となる．
@@ -469,7 +469,7 @@ DCTとその逆変換もFFTと同様に$O(N \log N)$の演算量で計算でき�
 \subsection{体積分率型IBM}
 \label{sec:FractionalIBM}
 
-容器と羽根の境界条件は梶島らの体積分率型IBMで課す．各速度点の周りに格子幅の大きさの検査体積$\Delta x \times \Delta y \times \Delta z$をとり，その中で固体が占める体積の割合を体積分率$\alpha$とする(図~\ref{fig:FractionalIBM})．
+容器と羽根の境界条件は梶島らの体積分率型IBM~\cite{kajishima2001turbulence}で課す．各速度点の周りに格子幅の大きさの検査体積$\Delta x \times \Delta y \times \Delta z$をとり，その中で固体が占める体積の割合を体積分率$\alpha$とする(図~\ref{fig:FractionalIBM})．
 圧力補正後の速度$\vb*{u}^{**}$に対して(式~\ref{eq:ForceIBM})の力を加え，(式~\ref{eq:VelocityCorrectionIBM})とする．
 このとき，$\vb*{u}_p$はその点での固体の速度である．
 
@@ -493,7 +493,7 @@ DCTとその逆変換もFFTと同様に$O(N \log N)$の演算量で計算でき�
   \includegraphics[width=0.6\textwidth]{example-image-16x9}
   \caption{
     体積分率型IBM．
-    (a)速度点のまわりの検査体積に個の点を置き，固体の内側にある点の割合を$\alpha$とする（図は2次元で示す）．
+    (a)速度点のまわりの検査体積に$4^3$個の点を置き，固体の内側にある点の割合を$\alpha$とする（図は2次元で示す）．
     (b)投影後の速度を固体の速度と$\alpha$で重みをつけて足し合わせる．
   }
   \label{fig:FractionalIBM}
@@ -594,14 +594,14 @@ $\vb*{u}^{**}$は前のステップに強制した速度から対流・粘性・
 
 \subsubsection{容器}
 初期化の際に各セル中心から容器のSTLの最も近い三角形までの距離を求め，容器の内側を負，流体側を正とした符号付距離関数$\phi_v$を作る．
-点と三角形の距離はEricsonの最近点の方法で求め，符号は\ref{sec:LoadSTLandin-outJudge}項の内外判定で決める．
+点と三角形の距離はEricsonの最近点の方法~\cite{ericson2004real}で求め，符号は\ref{sec:LoadSTLandin-outJudge}項の内外判定で決める．
 各粒子について中心での$\phi_v$とその勾配を周囲8点のセル中心の値から3線形補間で求め，隙間を$s_v = \phi_v(\vb*{X}_p) - a$，法線（容器から粒子の向き）を$\vb*{n}_v = \grad{\phi_v} / |\grad{\phi_v}|$とする．
 
 \subsubsection{羽根}
 
 羽根は回転するので符号付き距離関数を毎ステップ作り直す代わりに羽根の内外判定を用いる．
-羽根の回転域の近くにある粒子についてFibonacci格子(\cite{})を用いて球面上に点を配置する．
-それぞれの点に対して中心からの距離$r$を$a-2\Delta$から$a+\delta_r+2\Delta$まで$\Delta/4$刻みで増やし，最初に羽根の内側に入る$r$を求める．
+羽根の回転域の近くにある粒子についてFibonacci格子~\cite{gonzalez2010measurement}を用いて球面上に点を配置する．
+それぞれの点に対して中心からの距離$r$を$a-2\Delta$から$a+\delta_r+2\Delta$まで（$\delta_r$は\ref{sec:ContactForceModel}節の接触が始まる隙間）$\Delta/4$刻みで増やし，最初に羽根の内側に入る$r$を求める．
 全方向の最小値を$r_{\min}$とし，隙間を$r_{\min} - a$とする．
 法線は$r_{\min} + \Delta / 2$以内で当たった方向の平均の逆向き（羽根から粒子の向き）$\vb*{n}_{imp}$とし，接触点$\vb*{x}_{con} = \vb*{X}_p - r_{\min}\vb*{n}_{imp}$での羽根の速度$\Omega \vb*{e}_z \times (\vb*{x}_{con} - \vb*{x}_c)$を接触点の壁の速度として用いる．
 
@@ -628,19 +628,10 @@ $\vb*{u}^{**}$は前のステップに強制した速度から対流・粘性・
   \item のりしろ通信をする（速度，圧力）．
   \item 予測速度を求める：対流項をWENO５で計算し，Helmholtz方程式(式~\ref{eq:HelmholtzEQ})をFFTで解く(式~\ref{eq:HelmholtzEQ_FFT})．
   \item 圧力補正する：式~\ref{eq:PoissonEQ}により求めた$\delta p$により，式\ref{eq:velocityCorrection}と式\ref{eq:PressureCorrection}により速度と圧力を修正する．
-  \item 粒子が流体から受ける力$F$とトルク$T$を前のステップに強制した点と$\alpha$で式\ref{eq:TP_Fluid2Particles}から求まる．
+  \item 粒子が流体から受ける力$F$とトルク$T$を前のステップに強制した点と$\alpha$で式~\ref{eq:TP_Fluid2Particles}から求める．
   \item 羽根の角度を進め，羽根と容器の体積分率型IBMで速度を強制する（式~\ref{eq:VelocityCorrectionIBM}）．
-  \item 粒子の運動を進める：容器・羽根との隙間と粒子同士の隙間を求め，接触力を計算して式\ref{}で速度・角速度・位置を更新する．
-  \item 留意sの新しい位置での$\alpha$を求め，式\ref{eq:particleVelocity} で速度を強制する．
+  \item 粒子の運動を進める：容器・羽根との隙間と粒子同士の隙間を求め，接触力を計算して式~\ref{eq:ParticleVelocityEQ}〜式~\ref{eq:ParticlePositionEQ}で速度・角速度・位置を更新する．
+  \item 粒子の新しい位置での$\alpha$を求め，式~\ref{eq:ParticleCorrectionIBM}で速度を強制する．
   \item 流体領域外の速度を0・蓋の条件を課す．
   \item 対流項の値を次のステップのAdams-Bashforth法のために保存し，統計量やファイルを出力する．
 \end{enumerate}
-
-% 乱流の数値計算にはさまざまな手法が用いられてきた．
-% スペクトル法とは適切な性質をもつ基底関数により物理量を波数空間に展開することで方程式を数値的に解く手法であり，高精度な反面領域で問題を考える領域形状が単純なものに制限される~\cite{Ishioka_spectral}．
-% これに対し，きわめて複雑な形状の物体まわりの流れを計算する必要がある産業界では空間を離散化し隣接する座標点の情報を用いる差分法~\cite{Kajishima_turbulence_simulation}や方程式を弱形式で定義し空間を離散化した「要素」の接点の情報を用いる有限要素法などが広く用いられている~\cite{1994fem_mathematics}．
-% 本研究で用いるスペクトル要素法とは，1980年代に提唱された「スペクトル法の精度と有限要素法の一般性を融合した\footnote{``combines the generality of the finite element method with the accuracy of spectral techniques''~\cite{Patera1984}}」計算手法である~\cite{karniadakis2005spectral}．
-
-
-
-% 粒子の中心位置$\vb*{X}_p$，$速度\vb*{U}_p$，$角速度\vb*{\Omega}_p$はNewtonとEulerの運動方程式（式~\ref{}）に従う．

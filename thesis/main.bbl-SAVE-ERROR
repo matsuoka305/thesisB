@@ -19,267 +19,288 @@
 
 \refsection{0}
   \datalist[entry]{none/global//global/global/global}
-    \entry{tennekes1972first}{book}{}{}
+    \entry{cundall1979discrete}{article}{}{}
       \name{author}{2}{}{%
-        {{hash=6e7a118e284ebd66fbabc0c8f4bec594}{%
-           family={Tennekes},
-           familyi={T\bibinitperiod},
-           given={Hendrik},
-           giveni={H\bibinitperiod}}}%
-        {{hash=be8ece05a80e0b10446f677855380ff9}{%
-           family={Lumley},
-           familyi={L\bibinitperiod},
-           given={John\bibnamedelima L.},
-           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=d5dd574aba8f7acf574d7a33b2a3c9ed}{%
+           family={Cundall},
+           familyi={C\bibinitperiod},
+           given={P.\bibnamedelimi A.},
+           giveni={P\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=73afe83d6beccacf41e0e0fd4b93130d}{%
+           family={Strack},
+           familyi={S\bibinitperiod},
+           given={O.\bibnamedelimi D.\bibnamedelimi L.},
+           giveni={O\bibinitperiod\bibinitdelim D\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
       }
-      \list{publisher}{1}{%
-        {MIT Press}%
-      }
-      \strng{namehash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{fullhash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{fullhashraw}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{bibnamehash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{authorbibnamehash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{authornamehash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{authorfullhash}{4c11ca254b6a58146b62d2d8ee3c9247}
-      \strng{authorfullhashraw}{4c11ca254b6a58146b62d2d8ee3c9247}
+      \strng{namehash}{95c063cb8336718e96baaceeced88d01}
+      \strng{fullhash}{95c063cb8336718e96baaceeced88d01}
+      \strng{fullhashraw}{95c063cb8336718e96baaceeced88d01}
+      \strng{bibnamehash}{95c063cb8336718e96baaceeced88d01}
+      \strng{authorbibnamehash}{95c063cb8336718e96baaceeced88d01}
+      \strng{authornamehash}{95c063cb8336718e96baaceeced88d01}
+      \strng{authorfullhash}{95c063cb8336718e96baaceeced88d01}
+      \strng{authorfullhashraw}{95c063cb8336718e96baaceeced88d01}
       \field{sortinit}{1}
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{title}{{A} {F}irst {C}ourse in {T}urbulence}
-      \field{year}{1972}
-    \endentry
-    \entry{Landau1987Fluid}{book}{}{}
-      \name{author}{2}{}{%
-        {{hash=ab77fc1405f1025268c1fed8c4fe3104}{%
-           family={Landau},
-           familyi={L\bibinitperiod},
-           given={L.\bibnamedelimi D.},
-           giveni={L\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
-        {{hash=1e5737ddc6200d0118261e7bc577ab25}{%
-           family={Lifshitz},
-           familyi={L\bibinitperiod},
-           given={E.\bibnamedelimi M.},
-           giveni={E\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
-      }
-      \list{publisher}{1}{%
-        {Butterworth-Heinemann}%
-      }
-      \strng{namehash}{0c0920d244a4ef518dc023815875721c}
-      \strng{fullhash}{0c0920d244a4ef518dc023815875721c}
-      \strng{fullhashraw}{0c0920d244a4ef518dc023815875721c}
-      \strng{bibnamehash}{0c0920d244a4ef518dc023815875721c}
-      \strng{authorbibnamehash}{0c0920d244a4ef518dc023815875721c}
-      \strng{authornamehash}{0c0920d244a4ef518dc023815875721c}
-      \strng{authorfullhash}{0c0920d244a4ef518dc023815875721c}
-      \strng{authorfullhashraw}{0c0920d244a4ef518dc023815875721c}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{edition}{2}
-      \field{howpublished}{Paperback}
-      \field{isbn}{0750627670}
-      \field{month}{1}
-      \field{series}{Course of theoretical physics / by L. D. Landau and E. M. Lifshitz, Vol. 6}
-      \field{title}{Fluid Mechanics, Second Edition: Volume 6 (Course of Theoretical Physics)}
-      \field{year}{1987}
-      \verb{urlraw}
-      \verb http://www.worldcat.org/isbn/0750627670
+      \field{journaltitle}{G\'{e}otechnique}
+      \field{number}{1}
+      \field{title}{A discrete numerical model for granular assemblies}
+      \field{volume}{29}
+      \field{year}{1979}
+      \field{pages}{47\bibrangedash 65}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1680/geot.1979.29.1.47
       \endverb
-      \verb{url}
-      \verb http://www.worldcat.org/isbn/0750627670
-      \endverb
-      \keyw{book}
     \endentry
-    \entry{KidaYanase}{book}{}{}
+    \entry{amsden1970simplified}{article}{}{}
       \name{author}{2}{}{%
-        {{hash=137b9564b00452f425b80539faf33745}{%
-           family={木田},
-           familyi={木\bibinitperiod},
-           given={重雄},
-           giveni={重\bibinitperiod}}}%
-        {{hash=cef35690d64549044825ed2fd6ed1d5f}{%
-           family={柳瀬},
-           familyi={柳\bibinitperiod},
-           given={眞一郎},
-           giveni={眞\bibinitperiod}}}%
+        {{hash=3b77bb33b80b82ab369c1f3ecb75721c}{%
+           family={Amsden},
+           familyi={A\bibinitperiod},
+           given={Anthony\bibnamedelima A},
+           giveni={A\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=07c8ed043aabf7b0c3e5be65f9024601}{%
+           family={Harlow},
+           familyi={H\bibinitperiod},
+           given={Francis\bibnamedelima H},
+           giveni={F\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
       }
       \list{publisher}{1}{%
-        {朝倉書店}%
+        {Elsevier}%
       }
-      \strng{namehash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{fullhash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{fullhashraw}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{bibnamehash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{authorbibnamehash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{authornamehash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{authorfullhash}{cc63c3d982ebdce6b946064e41484d14}
-      \strng{authorfullhashraw}{cc63c3d982ebdce6b946064e41484d14}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{langid}{Japanese}
-      \field{title}{乱流力学}
-      \field{year}{1999}
-    \endentry
-    \entry{frisch1995tlk}{book}{}{}
-      \name{author}{1}{}{%
-        {{hash=af5752086aca103e7fa36d654ba6d4a8}{%
-           family={Frisch},
-           familyi={F\bibinitperiod},
-           given={Uriel},
-           giveni={U\bibinitperiod}}}%
-      }
-      \list{publisher}{1}{%
-        {Cambridge University Press}%
-      }
-      \strng{namehash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{fullhash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{fullhashraw}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{bibnamehash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{authorbibnamehash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{authornamehash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{authorfullhash}{af5752086aca103e7fa36d654ba6d4a8}
-      \strng{authorfullhashraw}{af5752086aca103e7fa36d654ba6d4a8}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{Turbulence: {T}he {L}egacy of {A}. {N}. {K}olmogorov}
-      \field{year}{1995}
-    \endentry
-    \entry{Tatsumi}{book}{}{}
-      \name{author}{1}{}{%
-        {{hash=1036573bc6a27b96c6710ce3da54649a}{%
-           family={巽},
-           familyi={巽\bibinitperiod},
-           given={友正},
-           giveni={友\bibinitperiod}}}%
-      }
-      \list{publisher}{1}{%
-        {培風館}%
-      }
-      \strng{namehash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{fullhash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{fullhashraw}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{bibnamehash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{authorbibnamehash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{authornamehash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{authorfullhash}{1036573bc6a27b96c6710ce3da54649a}
-      \strng{authorfullhashraw}{1036573bc6a27b96c6710ce3da54649a}
+      \strng{namehash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{fullhash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{fullhashraw}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{bibnamehash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{authorbibnamehash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{authornamehash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{authorfullhash}{0f00b15c43a9688f4bd79e1ec0d9709d}
+      \strng{authorfullhashraw}{0f00b15c43a9688f4bd79e1ec0d9709d}
       \field{sortinit}{2}
       \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{isbn}{9784563024215}
-      \field{langid}{Japanese}
-      \field{series}{新物理学シリーズ}
-      \field{title}{流体力学}
-      \field{year}{1982}
-      \verb{urlraw}
-      \verb https://books.google.co.jp/books?id=K2T7AAAACAAJ
-      \endverb
-      \verb{url}
-      \verb https://books.google.co.jp/books?id=K2T7AAAACAAJ
-      \endverb
+      \field{journaltitle}{J. Comput. Phys.}
+      \field{number}{2}
+      \field{title}{A simplified {MAC} technique for incompressible fluid flow calculations}
+      \field{volume}{6}
+      \field{year}{1970}
+      \field{pages}{322\bibrangedash 325}
+      \range{pages}{4}
     \endentry
-    \entry{Goto2017a}{article}{}{}
-      \name{author}{3}{}{%
-        {{hash=48a0595aea8e691ed3e8261a79e07c62}{%
-           family={Goto},
-           familyi={G\bibinitperiod},
-           given={Susumu},
-           giveni={S\bibinitperiod}}}%
-        {{hash=61488219129e8b05cdf12b2acf947e75}{%
-           family={Saito},
-           familyi={S\bibinitperiod},
-           given={Yuta},
-           giveni={Y\bibinitperiod}}}%
-        {{hash=17c9608214e77e31fef469e579cb28e2}{%
-           family={Kawahara},
+    \entry{kajishima2001turbulence}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=a9e0081fdee36c84e0879aaa77a07750}{%
+           family={Kajishima},
            familyi={K\bibinitperiod},
-           given={Genta},
-           giveni={G\bibinitperiod}}}%
+           given={Takeo},
+           giveni={T\bibinitperiod}}}%
+        {{hash=3b4dea5834ddc759af98d6b385a22472}{%
+           family={Takiguchi},
+           familyi={T\bibinitperiod},
+           given={Satoshi},
+           giveni={S\bibinitperiod}}}%
+        {{hash=7d5f97b99390ed7b77c1b98f21c94a60}{%
+           family={Hamasaki},
+           familyi={H\bibinitperiod},
+           given={Hiroyuki},
+           giveni={H\bibinitperiod}}}%
+        {{hash=1a29e91931f4e834b22c2f4c246cd81e}{%
+           family={Miyake},
+           familyi={M\bibinitperiod},
+           given={Yutaka},
+           giveni={Y\bibinitperiod}}}%
       }
-      \strng{namehash}{bdf153bb7f6e55e140c762e58511215e}
-      \strng{fullhash}{b944131388428fb3ba945872fd7d7bb3}
-      \strng{fullhashraw}{b944131388428fb3ba945872fd7d7bb3}
-      \strng{bibnamehash}{b944131388428fb3ba945872fd7d7bb3}
-      \strng{authorbibnamehash}{b944131388428fb3ba945872fd7d7bb3}
-      \strng{authornamehash}{bdf153bb7f6e55e140c762e58511215e}
-      \strng{authorfullhash}{b944131388428fb3ba945872fd7d7bb3}
-      \strng{authorfullhashraw}{b944131388428fb3ba945872fd7d7bb3}
+      \list{publisher}{1}{%
+        {The Japan Society of Mechanical Engineers}%
+      }
+      \strng{namehash}{7e5c8bcdb47fb25f931cd61e36948ba0}
+      \strng{fullhash}{fef06189b23f703baed61af413e54d87}
+      \strng{fullhashraw}{fef06189b23f703baed61af413e54d87}
+      \strng{bibnamehash}{fef06189b23f703baed61af413e54d87}
+      \strng{authorbibnamehash}{fef06189b23f703baed61af413e54d87}
+      \strng{authornamehash}{7e5c8bcdb47fb25f931cd61e36948ba0}
+      \strng{authorfullhash}{fef06189b23f703baed61af413e54d87}
+      \strng{authorfullhashraw}{fef06189b23f703baed61af413e54d87}
       \field{sortinit}{3}
       \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{To draw a precise picture of the hierarchy of coherent vortices in spatially periodic turbulence at high Reynolds numbers and to understand its generation mechanism, we conduct direct numerical simulations of turbulence in a periodic cube. By objectively identifying the axes of vortex tubes at various length scales in the inertial range, we quantitatively show that the sustained turbulence consists of a hierarchy of antiparallel pairs of vortex tubes. These vortex tubes are created by being stretched in strain fields around 2-8 times larger vortices, whereas they are weakened by strain around half-scale vortices. Temporal tracking of identified vortex tubes shows that they tend to form antiparallel pairs from the moment they are created. We examine three different external forces to show that the hierarchical structure of antiparallel vortex pairs is robust and its statistical features in inertial length scales are independent of the force. The turbulence that is sustained by steady forces is quasiperiodic in time and its significant temporal fluctuations are caused by successive creation of strong vortex tubes within the hierarchy.}
-      \field{issn}{2469990X}
-      \field{journaltitle}{Phys. Rev. Fluids}
-      \field{number}{6}
-      \field{title}{Hierarchy of antiparallel vortex tubes in spatially periodic turbulence at high {R}eynolds numbers}
+      \field{journaltitle}{JSME International Journal Series B Fluids and Thermal Engineering}
+      \field{number}{4}
+      \field{title}{Turbulence structure of particle-laden flow in a vertical plane channel due to vortex shedding}
+      \field{volume}{44}
+      \field{year}{2001}
+      \field{pages}{526\bibrangedash 535}
+      \range{pages}{10}
+    \endentry
+    \entry{jiang1996efficient}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=0fadd332b2596025e9bdaa2709ac10a8}{%
+           family={Jiang},
+           familyi={J\bibinitperiod},
+           given={Guang-Shan},
+           giveni={G\bibinithyphendelim S\bibinitperiod}}}%
+        {{hash=0316cefd59f32815e356c1128b2ef3c0}{%
+           family={Shu},
+           familyi={S\bibinitperiod},
+           given={Chi-Wang},
+           giveni={C\bibinithyphendelim W\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Elsevier}%
+      }
+      \strng{namehash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{fullhash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{fullhashraw}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{bibnamehash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{authorbibnamehash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{authornamehash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{authorfullhash}{63b71b2749b817ccab0ce53da044c7f3}
+      \strng{authorfullhashraw}{63b71b2749b817ccab0ce53da044c7f3}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{J. Comput. Phys.}
+      \field{number}{1}
+      \field{title}{Efficient implementation of weighted {ENO} schemes}
+      \field{volume}{126}
+      \field{year}{1996}
+      \field{pages}{202\bibrangedash 228}
+      \range{pages}{27}
+    \endentry
+    \entry{frigo2005design}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=26a5a1c098bdade790e2ee41c62dd36b}{%
+           family={Frigo},
+           familyi={F\bibinitperiod},
+           given={Matteo},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f271cef1e5ae0aff0d07deccf21fd368}{%
+           family={Johnson},
+           familyi={J\bibinitperiod},
+           given={Steven\bibnamedelima G},
+           giveni={S\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{fullhash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{fullhashraw}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{bibnamehash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{authorbibnamehash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{authornamehash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{authorfullhash}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \strng{authorfullhashraw}{534f6e9a353fb1ac07e7f8e33d067b91}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Proceedings of the IEEE}
+      \field{number}{2}
+      \field{title}{The design and implementation of {FFTW3}}
+      \field{volume}{93}
+      \field{year}{2005}
+      \field{pages}{216\bibrangedash 231}
+      \range{pages}{16}
+    \endentry
+    \entry{moller1997fast}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=94e27db04e86f2b4ec0d38fac3669e6b}{%
+           family={M\"{o}ller},
+           familyi={M\bibinitperiod},
+           given={Tomas},
+           giveni={T\bibinitperiod}}}%
+        {{hash=338726ecdd858a4b49e5cb7ca1325d4d}{%
+           family={Trumbore},
+           familyi={T\bibinitperiod},
+           given={Ben},
+           giveni={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{fullhash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{fullhashraw}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{bibnamehash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{authorbibnamehash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{authornamehash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{authorfullhash}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \strng{authorfullhashraw}{d0eeec1f9de25a0ee8052444e5b8c1e2}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Graphics Tools}
+      \field{number}{1}
+      \field{title}{Fast, minimum storage ray-triangle intersection}
       \field{volume}{2}
-      \field{year}{2017}
-      \field{pages}{64603}
-      \range{pages}{1}
+      \field{year}{1997}
+      \field{pages}{21\bibrangedash 28}
+      \range{pages}{8}
       \verb{doi}
-      \verb 10.1103/PhysRevFluids.2.064603
-      \endverb
-      \verb{file}
-      \verb :home/ryo/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Goto, Saito, Kawahara - 2017 - Hierarchy of antiparallel vortex tubes in spatially periodic turbulence at high Reynolds numbers.pdf:pdf
+      \verb 10.1080/10867651.1997.10487468
       \endverb
     \endentry
-    \entry{GotoJPS2018}{article}{}{}
+    \entry{ericson2004real}{book}{}{}
       \name{author}{1}{}{%
-        {{hash=23283ace58d3e934149e068e013bd217}{%
-           family={後藤},
-           familyi={後\bibinitperiod},
-           given={晋},
-           giveni={晋\bibinitperiod}}}%
+        {{hash=ce4108d000f2ab3383891dc12c16ae76}{%
+           family={Ericson},
+           familyi={E\bibinitperiod},
+           given={Christer},
+           giveni={C\bibinitperiod}}}%
       }
-      \strng{namehash}{23283ace58d3e934149e068e013bd217}
-      \strng{fullhash}{23283ace58d3e934149e068e013bd217}
-      \strng{fullhashraw}{23283ace58d3e934149e068e013bd217}
-      \strng{bibnamehash}{23283ace58d3e934149e068e013bd217}
-      \strng{authorbibnamehash}{23283ace58d3e934149e068e013bd217}
-      \strng{authornamehash}{23283ace58d3e934149e068e013bd217}
-      \strng{authorfullhash}{23283ace58d3e934149e068e013bd217}
-      \strng{authorfullhashraw}{23283ace58d3e934149e068e013bd217}
-      \field{sortinit}{3}
-      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \list{publisher}{1}{%
+        {CRC Press}%
+      }
+      \strng{namehash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{fullhash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{fullhashraw}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{bibnamehash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{authorbibnamehash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{authornamehash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{authorfullhash}{ce4108d000f2ab3383891dc12c16ae76}
+      \strng{authorfullhashraw}{ce4108d000f2ab3383891dc12c16ae76}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{日本物理学会誌}
-      \field{langid}{Japanese}
-      \field{number}{7}
-      \field{title}{発達した乱流―エネルギーカスケードをめぐって}
-      \field{volume}{73}
-      \field{year}{2018}
-      \field{pages}{457\bibrangedash 462}
-      \range{pages}{6}
-      \verb{doi}
-      \verb 10.11316/butsuri.73.7_457
-      \endverb
+      \field{title}{{R}eal-{T}ime {C}ollision {D}etection}
+      \field{year}{2004}
     \endentry
-    \entry{gotolab}{online}{}{}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+    \entry{gonzalez2010measurement}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=e4c2149aa24c2e62abfca2ce95992f9c}{%
+           family={Gonz\'{a}lez},
+           familyi={G\bibinitperiod},
+           given={\'{A}lvaro},
+           giveni={\'{A}\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{fullhash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{fullhashraw}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{bibnamehash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{authorbibnamehash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{authornamehash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{authorfullhash}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \strng{authorfullhashraw}{e4c2149aa24c2e62abfca2ce95992f9c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{langid}{Japanese}
-      \field{title}{大阪大学基礎工学研究科~後藤研究室}
-      \field{urlday}{30}
-      \field{urlmonth}{1}
-      \field{urlyear}{2020}
-      \field{urldateera}{ce}
-      \verb{urlraw}
-      \verb http://fm.me.es.osaka-u.ac.jp/index.html
-      \endverb
-      \verb{url}
-      \verb http://fm.me.es.osaka-u.ac.jp/index.html
-      \endverb
+      \field{journaltitle}{Mathematical Geosciences}
+      \field{number}{1}
+      \field{title}{Measurement of areas on a sphere using {F}ibonacci and latitude--longitude lattices}
+      \field{volume}{42}
+      \field{year}{2010}
+      \field{pages}{49\bibrangedash 64}
+      \range{pages}{16}
     \endentry
     \entry{Araki_master_thesis}{article}{}{}
       \name{author}{1}{}{%
@@ -297,8 +318,8 @@
       \strng{authornamehash}{674f14845d038731ce31f23c8f07cf75}
       \strng{authorfullhash}{674f14845d038731ce31f23c8f07cf75}
       \strng{authorfullhashraw}{674f14845d038731ce31f23c8f07cf75}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{大阪大学基礎工学研究科 修士論文}
@@ -323,8 +344,8 @@
       \strng{authornamehash}{9e4228d1a8e3ab04e2a2cd54ef932c2b}
       \strng{authorfullhash}{9e4228d1a8e3ab04e2a2cd54ef932c2b}
       \strng{authorfullhashraw}{9e4228d1a8e3ab04e2a2cd54ef932c2b}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{edition}{第2版}

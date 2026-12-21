@@ -2408,11 +2408,4 @@
     <bcf:datasource type="file" datatype="bibtex" glob="false">../bib_articles.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1" intorder="1">tennekes1972first</bcf:citekey>
-    <bcf:citekey order="1" intorder="2">Landau1987Fluid</bcf:citekey>
-    <bcf:citekey order="1" intorder="3">KidaYanase</bcf:citekey>
-    <bcf:citekey order="1" intorder="4">frisch1995tlk</bcf:citekey>
-    <bcf:citekey order="2" intorder="1">Tatsumi</bcf:citekey>
-    <bcf:citekey order="3" intorder="1">Goto2017a</bcf:citekey>
-    <bcf:citekey order="3" intorder="2">GotoJPS2018</bcf:citekey>
-    <bcf:citekey order="4" intorder="1">gotolab</bcf:citekey>
+    <bcf:citekey order="1" intorder="1">cundall1979discrete</bcf:citekey>
