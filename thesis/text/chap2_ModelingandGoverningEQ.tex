@@ -1,195 +1,137 @@
+% =====================================================================
+%  第2章 モデル化と支配方程式
+%  main.pdf の文章をもとに，誤字・式の誤りを修正したもの．
+%  計算に用いた具体的なパラメータ（delta_r, e, mu_f, t_c など）の値は第4章で示す．
+% =====================================================================
 \chapter{モデル化と支配方程式}
-\label{chap:StatisticalUniversalityAndDynamicsOfTurbulence}
-% prefix: SUADOT
+\label{chap:model}
 
 \section{計算対象}
-\label{sec:CalculateTarget}
+\label{sec:target}
 
-計算対象はバイオリアクタと呼ばれる細胞培養を想定した小型の撹拌槽である．容器と羽根の形状は3次元スキャナによってSTLファイル化されたものをデータとして読み込む．
-容器の外形は水平方向に$24$mm $\times$ $24$mm，高さ$31$mm，内径は$21$mmである．
-羽根の直径は$D_{imp} = 18.0$mmであり，鉛直な回転軸（$z$軸）の周りを一定の回転数$N$で回転する．
-液体は水とし，外底から高さ$17$mm（約$5.1$mL）まで満たす．
-液中には直径$D = 0.25$mm，密度比$\rho_p / \rho_f =1.03$の剛体球粒子を液量に対する体積分率$5$\%だけ入れる．
+計算対象はバイオリアクタと呼ばれる細胞培養を想定した小型の撹拌槽である．
+容器と羽根の形状は3次元スキャナによって STL ファイル化されたものをデータとして読み込む（図~\ref{fig:stl_bioreactor}）．
+容器の外形は水平方向に 24mm $\times$ 24mm，高さ 31mm，内径は 21mm である．
+羽根の直径は $D_{imp}=18.0$mm であり，鉛直な回転軸（$z$ 軸）の周りを一定の回転数 $N$ で回転する．
+液体は水とし，外底から高さ 17mm（約 5.1mL）まで満たす．
+液中には直径 $D=0.25$mm，密度比 $\rho_p/\rho_f=1.03$ の剛体球粒子を液量に対する体積分率 5\% だけ入れる．
 これは細胞培養に用いられるマイクロキャリア（Cytodex 1）を想定した値である．
 
-\begin{figure}[!t]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.6\textwidth]{example-image-16x9}
-  \caption{
-    バイオリアクタ（撹拌槽と羽根）のSTLデータを可視化したもの．
-    容器の外形は水平方向に$24$mm $\times$ $24$mm，高さ$31$mm，内径は$21$mmである．
-  }
-  \label{fig:BioreactorSTL}
+  % \includegraphics[width=0.6\linewidth]{pics/stl_bioreactor.pdf}
+  \fbox{\parbox[c][4cm][c]{0.6\linewidth}{\centering 図：STL を可視化したバイオリアクタ}}
+  \caption{バイオリアクタ（撹拌槽と羽根）の STL データを可視化したもの．容器の外形は水平方向に 24mm $\times$ 24mm，高さ 31mm，内径は 21mm である．}
+  \label{fig:stl_bioreactor}
 \end{figure}
 
 \section{流体の支配方程式}
-\label{sec:LiquidGoverningEquation}
+\label{sec:fluid_eq}
 
-流体は非圧縮性Newton流体とする．
-質量保存を表す連続の式と運動量保存を表すNavier-Stokes方程式はそれぞれ式~\ref{eq:contiuityEQ}，式~\ref{eq:NavierStokesEQ}と表される．
-このとき，速度を$\vb*{u} = (u,v,w)$，圧力を$p$，密度を$\rho$，粘度を$\mu$としている．
-
-\begin{empheq}[left=\empheqlbrace]{align}
-  \div{\vb*{u}} &= 0
-  \label{eq:contiuityEQ} \\
-  \pdv{\vb*{u}}{t} + \div (\vb*{u}\vb*{u}) &= - \frac{1}{\rho} \grad{p} + \frac{\mu}{\rho} \laplacian{\vb*{u}} + \vb*{f}_{IB}
-  \label{eq:NavierStokesEQ}
-\end{empheq}
-
-
-ここで，$\vb*{f}_{IB}$は容器・羽根・粒子の境界条件を満たすために加える力（\ref{sec:ImmersedBoundaryMethod}節，\ref{sec:ParticleFluidCoupling}節）である．
-式~\ref{eq:NavierStokesEQ}の左辺第二項の対流項は連続の式（式~\ref{eq:contiuityEQ}）を用いて$\div (\vb*{u}\vb*{u}) = (\vb*{u} \cdot \nabla)\vb*{u}$と書き換えられるが本研究では発散形（式~\ref{eq:NavierStokesEQ}）で離散化する．
+流体は非圧縮性 Newton 流体とする．
+質量保存を表す連続の式と運動量保存を表す Navier--Stokes 方程式はそれぞれ式~\ref{eq:continuity}，式~\ref{eq:ns} と表される．
+このとき，速度を $\bm{u}=(u,v,w)$，圧力を $p$，密度を $\rho$，粘度を $\mu$ としている．
+\begin{align}
+  &\nabla\cdot\bm{u}=0 \label{eq:continuity}\\
+  &\frac{\partial\bm{u}}{\partial t}+\nabla\cdot(\bm{u}\bm{u})
+  =-\frac{1}{\rho}\nabla p+\frac{\mu}{\rho}\nabla^2\bm{u}+\bm{f}_{IB} \label{eq:ns}
+\end{align}
+ここで，$\bm{f}_{IB}$ は容器・羽根・粒子の境界条件を満たすために加える力（\ref{sec:ibm}節，\ref{sec:coupling}節）である．
+また，$p$ は重力と釣り合う静水圧を差し引いた圧力（動圧）である．
+液体だけの計算では，静水圧を差し引くことで重力の項が消えるため，式~\ref{eq:ns} には重力が現れない（\ref{sec:particle_eq}節）．
+式~\ref{eq:ns} の左辺第二項の対流項は連続の式（式~\ref{eq:continuity}）を用いて $\nabla\cdot(\bm{u}\bm{u})=(\bm{u}\cdot\nabla)\bm{u}$ と書き換えられるが，
+本研究では発散形のまま離散化する（\ref{sec:convection}項）．
 
 \section{境界条件}
-\label{sec:BoundaryCondition}
+\label{sec:bc}
+
+バイオリアクタを構成する容器と羽根の表面では滑りなし条件を課す．
+粒子でも同様に，表面での流体の速度が粒子の速度と一致する滑りなし条件を課す．
+また，バイオリアクタには気液界面が存在するが，本研究では液面の高さに仮想の蓋を置き，蓋で滑り条件を課す．
+この近似の妥当性は\ref{sec:verify_lid}項で確かめる．
 
 \section{粒子の運動方程式}
-\label{sec:ParticleMotinonEquation}
+\label{sec:particle_eq}
 
-粒子の中心位置$\vb*{X}_p$，速度$\vb*{U}_p$，角速度$\vb*{\Omega}_p$はNewtonとEulerの運動方程式（式~\ref{eq:ParticleMotionEQ}）に従う．
-ここで$a = D/2$は粒子の半径，$V_p = \frac{\pi}{6} D^3$は粒子の体積，$m = \rho_p V_p$は粒子の質量，$I = \frac{2}{5}ma^2$は慣性モーメント，$\vb*{F}_h$，$\vb*{T}_h$は流体から受ける力とトルク，$\vb*{F}_c$，$\vb*{T}_c$は接触力から受ける力とトルク，$\vb*{e}_z$は鉛直上向きの単位ベクトルである．
-流体の計算では重力と静水圧がつり合う分を差し引いており，液体だけの計算では流体に重力はかからない．
-そのため重力と浮力の合力である水中での重さ$(\rho_p - \rho_f) V_p g$を粒子の運動方程式に直接加える．
-
+粒子の中心位置 $\bm{X}_p$，速度 $\bm{U}_p$，角速度 $\bm{\Omega}_p$ は Newton と Euler の運動方程式（式~\ref{eq:particle_motion}）に従う．
+ここで $a=D/2$ は粒子の半径，$V_p=\frac{\pi}{6}D^3$ は粒子の体積，$m=\rho_pV_p$ は粒子の質量，$I=\frac25ma^2$ は慣性モーメント，
+$\bm{F}_h$，$\bm{T}_h$ は流体から受ける力とトルク，$\bm{F}_c$，$\bm{T}_c$ は接触力から受ける力とトルク，$\bm{e}_z$ は鉛直上向きの単位ベクトルである．
+流体の計算では重力と静水圧が釣り合う分を差し引いており，液体だけの計算では流体に重力はかからない．
+そのため，重力と浮力の合力である水中での重さ $(\rho_p-\rho_f)V_pg$ を粒子の運動方程式に直接加える．
 \begin{equation}
-  m \frac{d \vb*{U}_p}{d t} = \vb*{F}_h + \vb*{F}_c - (\rho_p - \rho_f) V_p g \vb*{e}_z,
-  \qquad
-  I \frac{d \vb*{\Omega}_p}{d t} = \vb*{T}_h + \vb*{T}_c,
-  \qquad
-  \frac{d \vb*{X}_p}{d t} = \vb*{U}_p
-\label{eq:ParticleMotionEQ}
+  m\frac{d\bm{U}_p}{dt}=\bm{F}_h+\bm{F}_c-(\rho_p-\rho_f)V_pg\,\bm{e}_z,\qquad
+  I\frac{d\bm{\Omega}_p}{dt}=\bm{T}_h+\bm{T}_c,\qquad
+  \frac{d\bm{X}_p}{dt}=\bm{U}_p
+  \label{eq:particle_motion}
 \end{equation}
-
-時間積分は位置の更新に対して次のステップの速度を用いる．半陰的Euler法とする．
-離散化を行った式を式~\ref{eq:ParticleVelocityEQ}，式~\ref{eq:ParticleAngularVelocityEQ}，式~\ref{eq:ParticlePositionEQ}に示す．
-
-\begin{empheq}[left=\empheqlbrace]{align}
-  \vb*{U}_p^{n+1} &= \vb*{U}_p^{n} + \frac{\Delta t}{m} \Bigl(\vb*{F}_h + \vb*{F}_c - (\rho_p - \rho_f) V_p g \vb*{e}_z\Bigr)
-  \label{eq:ParticleVelocityEQ} \\
-  \vb*{\Omega}_p^{n+1} &= \vb*{\Omega}_p^{n} + \frac{\Delta t}{I} (\vb*{T}_h + \vb*{T}_c)
-  \label{eq:ParticleAngularVelocityEQ} \\
-  \vb*{X}_p^{n+1} &= \vb*{X}_p^{n} + \Delta t \vb*{U}_p^{n+1}
-  \label{eq:ParticlePositionEQ}
-\end{empheq}
-
 
 \section{接触力のモデル}
-\label{sec:ContactForceModel}
+\label{sec:contact_model}
 
-粒子同士，粒子と容器・羽根・蓋の接触はソフトスフィアモデル（離散要素法．DEM）~\cite{cundall1979discrete}で扱う（図~\ref{fig:ParticleModel}）．
+粒子同士，粒子と容器・羽根・蓋の接触はソフトスフィアモデル（離散要素法，DEM）\cite{cundall1979discrete} で扱う（図~\ref{fig:contact_model}）．
 
-\begin{figure}[!t]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.6\textwidth]{example-image-16x9}
-  \caption{
-    ソフトスフィアの接触モデル．法線方向は線形ばねとダッシュポット，接線方向には履歴を持つバネ（Cundall-Strack）とダッシュポットにCoulomb摩擦による上限を加える．
-  }
-  \label{fig:ParticleModel}
+  % \includegraphics[width=0.6\linewidth]{pics/contact_model.pdf}
+  \fbox{\parbox[c][4cm][c]{0.6\linewidth}{\centering 図：ソフトスフィアの接触モデル}}
+  \caption{ソフトスフィアの接触モデル．法線方向は線形ばねとダッシュポット，接線方向には履歴を持つばね（Cundall--Strack）とダッシュポットに Coulomb 摩擦による上限を加える．}
+  \label{fig:contact_model}
 \end{figure}
 
-マイクロキャリアの表面には細胞の層による凹凸があることを想定し，表面の間の隙間$s$が$\delta_r = 0.025D$（$D = 0.25$mmで$6.25\mu$m）より狭くなった時に接触したとみなす．
-このときのめり込みを$\delta = \delta_r - s$とし，線形ばねとダッシュポットによる法線方向の力(式~\ref{eq:NormalDirectionForce})を相手から離れる向き（$-f_n \vb*{n}$）に加える．
-ここで$\vb*{n}$は粒子の中心から接触点（相手）に向かう単位ベクトルである．
-$\dot{\delta}$は接触点同士が近づく速度であり，maxにより引き合う力は生じないようにする．$\delta_r$より広い隙間の流れは格子上で（IBM）で解き，潤滑力の補正は加えない．
-
+マイクロキャリアの表面には細胞の層による凹凸があることを想定し，表面の間の隙間 $s$ が $\delta_r$ より狭くなった時に接触したとみなす．
+このときのめり込みを $\delta=\delta_r-s$ とし，線形ばねとダッシュポットによる法線方向の力（式~\ref{eq:normal_force}）を相手から離れる向き（$-f_n\bm{n}$）に加える．
+ここで $\bm{n}$ は粒子の中心から接触点（相手）に向かう単位ベクトルである．
+$\dot{\delta}$ は接触点同士が近づく速度であり，$\max$ により引き合う力は生じないようにする．
+$\delta_r$ より広い隙間の流れは格子上で（IBM により）解き，潤滑力の補正は加えない．
 \begin{equation}
-  f_n = \max\left( 0, k_n \delta + \eta_n \dot{\delta} \right)
-\label{eq:NormalDirectionForce}
+  f_n=\max\left(0,\;k_n\delta+\eta_n\dot{\delta}\right)
+  \label{eq:normal_force}
 \end{equation}
 
-接線方向にはCundallとStrackによる履歴を持つバネを用いる．接触点の滑りの速度$\vb*{v}_t$（相手に対する接触点の相対速度の接線成分）を接触している間積算した変位$\vb*{\xi}$を持つ．
-これによって接線方向の力を毎ステップ計算する（式~\ref{eq:TangentialForce}）．
-
+接線方向には Cundall と Strack による履歴を持つばねを用いる．
+接触点の滑りの速度 $\bm{v}_t$（相手に対する接触点の相対速度の接線成分）を接触している間積算した変位 $\bm{\xi}$ を持つ．
+これによって接線方向の力を毎ステップ計算する（式~\ref{eq:tangential_force}）．
 \begin{equation}
-\begin{split}
-  \vb*{\xi} &\leftarrow \frac{\abs{\vb*{\xi}}}{\abs{\vb*{\xi} - (\vb*{\xi} \cdot \vb*{n}) \vb*{n}}}\Bigl[ \vb*{\xi} - (\vb*{\xi} \cdot \vb*{n}) \vb*{n} \Bigr] + \vb*{v}_t \Delta t\\
-  \vb*{F}_t &= - k_t \vb*{\xi} - \eta_t \vb*{v}_t
-\label{eq:TangentialForce}
-\end{split}
+  \begin{aligned}
+    \bm{\xi} &\leftarrow \frac{|\bm{\xi}|}{|\bm{\xi}-(\bm{\xi}\cdot\bm{n})\bm{n}|}
+    \left[\bm{\xi}-(\bm{\xi}\cdot\bm{n})\bm{n}\right]+\bm{v}_t\Delta t\\
+    \bm{F}_t &= -k_t\bm{\xi}-\eta_t\bm{v}_t
+  \end{aligned}
+  \label{eq:tangential_force}
 \end{equation}
+第1式の前半は接触面の向き $\bm{n}$ が変わった時に $\bm{\xi}$ を大きさを保ったまま新しい接平面に回す操作である．
+$|\bm{F}_t|>\mu_f f_n$ の場合は滑りが生じているとみなし，$\bm{F}_t$ の大きさを $\mu_f f_n$ に縮め（Coulomb 摩擦），$\bm{\xi}=-(\bm{F}_t+\eta_t\bm{v}_t)/k_t$ と変位も合わせる．
+ここで $\mu_f$ は摩擦係数である．
+接触点は中心から $\bm{n}$ の向きに $a$ の位置にあるとし，接触力を $\bm{F}_c=-f_n\bm{n}+\bm{F}_t$，そのトルクを $\bm{T}_c=a\bm{n}\times\bm{F}_t$ とする．
+壁との接触では，\ref{sec:gap}項で求める壁から粒子に向かう法線を用いて，$\bm{n}=-\bm{n}_v$（容器），$-\bm{n}_{imp}$（羽根），$\bm{e}_z$（蓋）である．
+$\bm{\xi}$ は接触している間だけ保持し，離れたら 0 に戻す．
+粒子同士の接触では接触している粒子の組ごとに $\bm{\xi}$ を保持する．
 
-第1式の前半は接触面の向き$\vb*{n}$が変わった時に$\vb*{\xi}$を大きさを保ったまま新しい接平面に回す操作である．$\abs{\vb*{F}_t} > \mu_f f_n$の場合は滑りが生じているとみなし，$\vb*{F}_t$の大きさを$\mu_f f_n$に縮め（Coulomb摩擦），$\vb*{\xi} = -(\vb*{F}_t + \eta_t \vb*{v}_t) / k_t$と変位も合わせる．
-摩擦係数は$\mu_f = 0.1$とした．
-接触点は中心から$\vb*{n}$の向きに$a$の位置にあるとし，接触力を$\vb*{F}_c = -f_n \vb*{n} + \vb*{F}_t$，そのトルクを$\vb*{T}_c = a \vb*{n} \times \vb*{F}_t$とする．
-壁との接触では，\ref{sec:DistanceVesselandImpellerLid}項で求める壁から粒子に向かう法線を用いて，$\vb*{n} = -\vb*{n}_v$（容器），$-\vb*{n}_{imp}$（羽根），$\vb*{e}_z$（蓋）である．
-$\vb*{\xi}$は接触している間だけ保持し，離れたら0に戻す．
-粒子同士の接触では接触している粒子の組ごとに$\vb*{\xi}$を保持する．
-
-ばねとダッシュポットの係数$k_n$，$\eta_n$は物性値からではなく，接触時間$t_c$と反発係数$e$から決定する．
-接触中のめり込みの運動は相対運動の換算質量$m^*$を用いて式~\ref{eq:MKCEQ}に従う．
-ここで換算質量は$m^* = m_1m_2 / (m_1 + m_2)$であり，二つの物体にかかる力$\pm f$から相対位置の加速度を求めると$\ddot{\delta} = -f(1/m_1 + 1/m_2) = -f / m^*$となることから導かれる．
-すなわち2物体の衝突は質量$m^*$の1物体が固定したばねとダッシュポットにぶつかる問題に置き換えられる．
-壁との接触では壁の質量を無限大と考え，$m^* = m$，粒子同士では$m^* = m/2$である．
-
+ばねとダッシュポットの係数 $k_n$，$\eta_n$ は物性値からではなく，接触時間 $t_c$ と反発係数 $e$ から決定する．
+接触中のめり込みの運動は相対運動の換算質量 $m^*$ を用いて式~\ref{eq:contact_oscillator} に従う．
+ここで換算質量は $m^*=m_1m_2/(m_1+m_2)$ であり，二つの物体にかかる力 $\pm f$ から相対位置の加速度を求めると
+$\ddot{\delta}=-f(1/m_1+1/m_2)=-f/m^*$ となることから導かれる．
+すなわち2物体の衝突は質量 $m^*$ の1物体が固定したばねとダッシュポットにぶつかる問題に置き換えられる．
+壁との接触では壁の質量を無限大と考え，$m^*=m$，粒子同士では $m^*=m/2$ である．
 \begin{equation}
-  m^* \ddot{\delta} + \eta_n \dot{\delta} + k_n \delta = 0
-\label{eq:MKCEQ}
+  m^*\ddot{\delta}+\eta_n\dot{\delta}+k_n\delta=0
+  \label{eq:contact_oscillator}
 \end{equation}
-
-近づく速さ$v_0$で接触し始めたときの式~\ref{eq:MKCEQ}の解は式~\ref{eq:AnsMKCEQ}となる．
-
+近づく速さ $v_0$ で接触し始めたときの式~\ref{eq:contact_oscillator} の解は式~\ref{eq:contact_solution} となる．
 \begin{equation}
-  \delta(t) = \frac{v_0}{\sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}} \exp{-(\eta_n / 2 m^*) t} \sin(\sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}\, t)
-\label{eq:AnsMKCEQ}
+  \delta(t)=\frac{v_0}{\sqrt{(k_n/m^*)-(\eta_n/2m^*)^2}}
+  \exp\left\{-\left(\frac{\eta_n}{2m^*}\right)t\right\}
+  \sin\left\{\sqrt{(k_n/m^*)-(\eta_n/2m^*)^2}\;t\right\}
+  \label{eq:contact_solution}
 \end{equation}
-
-$\delta$が0に戻るまでの時間は半周期$t_c = \pi / \sqrt{(k_n / m^*) - (\eta_n / 2 m^*)^2}$である．
-その時の速度は$v_0 \exp{-(\eta_n / 2 m^*) t_c}$なので反発係数は$e = \exp{-(\eta_n / 2 m^*) t_c}$となる．
-これらを$k_n$，$\eta_n$について解くと式~\ref{eq:AnsKEta}が得られる．
-
+$\delta$ が 0 に戻るまでの時間は半周期 $t_c=\pi/\sqrt{(k_n/m^*)-(\eta_n/2m^*)^2}$ である．
+その時の速度は $-v_0\exp\{-(\eta_n/2m^*)t_c\}$ なので，反発係数は $e=\exp\{-(\eta_n/2m^*)t_c\}$ となる．
+これらを $k_n$，$\eta_n$ について解くと式~\ref{eq:kn_etan} が得られる．
 \begin{equation}
-  k_n = m^* \frac{\pi^2 + (\ln e)^2}{t_c^2},
-  \qquad
-  \eta_n = -\frac{2 m^* \ln e}{t_c}
-\label{eq:AnsKEta}
+  k_n=m^*\frac{\pi^2+(\ln e)^2}{t_c^{\,2}},\qquad
+  \eta_n=-\frac{2m^*\ln e}{t_c}
+  \label{eq:kn_etan}
 \end{equation}
-
-接線方向の係数は$k_t = \frac{2}{7}k_n$，$\eta_t = \frac{2}{7}\eta_n$とした．
-
-線形モデルでは$t_c$，$e$が衝突の速さ$v_0$に依存しないのでこの2つで衝突の性質が決まる．
-$e$は衝突前後の相対速度の大きさの比であり（衝突で失われる運動エネルギーの割合は$1 - e^2$），$e=0.1$とした．
-一方，実際の硬さから求まる$t_c$は非常に短く，それに合わせて$\Delta t$を小さくするのは現実的ではない．
-そこで$t_c$は陽解法で安定に積分できる長さとして$t_c = 6 \Delta t$とした．
-
-
-
-% \section{無次元化と無次元数}
-% \label{sec:ContactForceModel}
-
-% \section{評価量の定義}
-% \label{sec:ContactForceModel}
-
-% 乱流とは流体が時空間的にきわめて乱れたふるまいをする現象であり，身の回りのいたるところでみられる．
-% 乱流を普遍的に記述することは理学的にも工学的にも重要な問題であり，長年に渡り膨大な研究がおこなわれてきた~\cite{tennekes1972first,Landau1987Fluid,KidaYanase,frisch1995tlk}．
-% \begin{tcolorbox}
-%   複数の文献を一度に引用する場合，\texttt{cite}コマンドを複数使うのではなく上記のようにする．
-% \end{tcolorbox}
-
-% 非圧縮流体の運動はNavier-Stokes方程式と非圧縮条件
-
-% \begin{tcolorbox}
-%   複数行だての数式を執筆するのに\texttt{empheq}パッケージを，ベクトルや演算子の記述に\texttt{physics}パッケージを用いている．
-% \end{tcolorbox}
-% で記述される．
-% これらの方程式は流れのマクロな特徴速さスケール\(U\)と特徴長さスケール\(L\)で無次元化されており，無次元量であるReynolds数
-% \begin{equation}
-%   \Re \equiv \frac{UL}{\nu}
-%   \label{eq:LEHASU_DefOfReynoldsNumber}
-% \end{equation}
-% に支配されている．
-% ただし，\(\nu\)は流体の動粘性係数である．
-% \(\Re\)は流体に作用する慣性と粘性の比，非線形項と線形項の比，あるいは流れに注入されるエネルギ流束の大きさを表すパラメータなどと表現される~\cite[p.~8, p.~409]{Tatsumi}．
-% \begin{tcolorbox}
-%   参考文献でページ数まで指定したい場合，上記のようにする．
-% \end{tcolorbox}
-% 一般に\(\Re\)が\(\order{10^3}\)を超えると流れは乱流となる．
-
-% \begin{figure}[!t]
-%   \centering
-%   \includegraphics[bb=0.000000 0.000000 594.189270 578.870117, width=0.6\textwidth]{EnergyCascade_Schematic.pdf}
-%   \caption{
-%     エネルギカスケード描像の模式図．
-%     図の上部が大スケール渦，下部が小スケール渦を表し，エネルギが大スケールから小スケールに（上から下に）「カスケード」する様子を模式的に示している．
-%   }
-%   \label{fig:EnergyCascade_Schematic.pdf}
-% \end{figure}
+線形モデルでは $t_c$，$e$ が衝突の速さ $v_0$ に依存しないので，この2つで衝突の性質が決まる．
+$e$ は衝突前後の相対速度の大きさの比である（衝突で失われる運動エネルギーの割合は $1-e^2$）．
+接線方向の係数 $k_t$，$\eta_t$ と $t_c$ の決め方は\ref{sec:contact_param}項で述べる．
